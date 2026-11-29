@@ -7,11 +7,14 @@ import 'package:ecom/features/authentication/screens/login/login_screen.dart';
 import 'package:ecom/features/personalization/models/user_model.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_cropper.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/re_authentication_user_login.dart';
+import 'package:ecom/utils/constants/app_text.dart';
+import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
+import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/full_screen_loader.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,7 +22,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
 class UserController extends GetxController {
@@ -123,9 +125,8 @@ class UserController extends GetxController {
         debugPrint('================================================================================');
       }
       AppLoaders.warningSnackBar(
-        title: 'Data not saved',
-        message:
-        'Something went wrong while saving your information,. You can re-save your data in your Profile.',
+        title: AppText.dataNotSaved,
+        message: AppText.dataNotSavedMessage,
       );
     }
   }
@@ -133,23 +134,22 @@ class UserController extends GetxController {
   void deleteAccountWarningPopup() {
     Get.defaultDialog(
       contentPadding: const EdgeInsets.all(AppSizes.md),
-      title: 'Delete Account',
-      middleText:
-          'Are you sure you want to delete your account permanently? This action is not reversible and all of your data will be removed permanently.',
+      title: AppText.deleteAccountTitle,
+      middleText: AppText.deleteAccountMessage,
       confirm: ElevatedButton(
         onPressed: () async {
           Navigator.of(Get.overlayContext!).pop();
           deleteUserAccount();
         },
         style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-            side: const BorderSide(color: Colors.red)),
+            backgroundColor: AppColors.error,
+            side: const BorderSide(color: AppColors.error)),
         child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSizes.lg),
-            child: Text('Delete')),
+            child: Text(AppText.delete)),
       ),
       cancel: OutlinedButton(
-        child: const Text('Cancel'),
+        child: const Text(AppText.cancel),
         onPressed: () => Navigator.of(Get.overlayContext!).pop(),
       ),
     );
@@ -158,7 +158,7 @@ class UserController extends GetxController {
   void deleteUserAccount() async {
     try {
       FullScreenLoader.openLoadingDialog(
-          'Processing..', AppImages.bubbleLoading);
+          AppText.processing, AppImages.bubbleLoading);
 
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
@@ -171,7 +171,10 @@ class UserController extends GetxController {
 
       if (authUser == null) {
         FullScreenLoader.stopLoading();
-        AppLoaders.warningSnackBar(title: 'Error', message: 'No authenticated user found.');
+        AppLoaders.warningSnackBar(
+          title: AppText.errorTitle,
+          message: AppText.noAuthenticatedUser,
+        );
         return;
       }
 
@@ -191,13 +194,16 @@ class UserController extends GetxController {
       }
     } catch (e) {
       FullScreenLoader.stopLoading();
-      AppLoaders.warningSnackBar(title: 'Oh Snap!', message: e.toString());
+      AppLoaders.warningSnackBar(title: AppText.ohSnap, message: e.toString());
     }
   }
 
   Future<void> reAuthenticateEmailAndPassword() async {
     try {
-      FullScreenLoader.openLoadingDialog('Processing', AppImages.bubbleLoading);
+      FullScreenLoader.openLoadingDialog(
+        AppText.processingTitle,
+        AppImages.bubbleLoading,
+      );
 
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
@@ -222,7 +228,7 @@ class UserController extends GetxController {
     } catch (e) {
       FullScreenLoader.stopLoading();
       AppLoaders.warningSnackBar(
-        title: 'Oh Snap!',
+        title: AppText.ohSnap,
         message: e.toString(),
       );
     }
@@ -241,7 +247,7 @@ class UserController extends GetxController {
       throw e.message ?? 'Platform error occurred (${e.code}).';
     } catch (e) {
       if (e is String) rethrow;
-      throw 'Something went wrong. Please try again.';
+      throw AppText.genericErrorMessage;
     }
   }
 
@@ -250,15 +256,15 @@ class UserController extends GetxController {
     return result.secureUrl;
   }
 
-  static const Duration _deleteTokenMaxAge = Duration(minutes: 10);
-
-  String _deleteTokenKey(String uid) => 'profile_image_delete_token_$uid';
-  String _deleteTokenAtKey(String uid) => 'profile_image_delete_token_at_$uid';
+  String _deleteTokenKey(String uid) =>
+      '${CloudinaryConstants.profileDeleteTokenKeyPrefix}$uid';
+  String _deleteTokenAtKey(String uid) =>
+      '${CloudinaryConstants.profileDeleteTokenAtKeyPrefix}$uid';
 
   Future<void> _deletePreviousProfileImageIfPossible(String uid) async {
-    final storage = GetStorage();
-    final previousToken = storage.read<String>(_deleteTokenKey(uid));
-    final savedAtMs = storage.read<int>(_deleteTokenAtKey(uid));
+    final storage = AppLocalStorage();
+    final previousToken = storage.readData<String>(_deleteTokenKey(uid));
+    final savedAtMs = storage.readData<int>(_deleteTokenAtKey(uid));
 
     if (previousToken == null || previousToken.isEmpty || savedAtMs == null) {
       if (kDebugMode) {
@@ -270,7 +276,8 @@ class UserController extends GetxController {
     }
 
     final savedAt = DateTime.fromMillisecondsSinceEpoch(savedAtMs);
-    if (DateTime.now().difference(savedAt) < _deleteTokenMaxAge) {
+    if (DateTime.now().difference(savedAt) <
+        CloudinaryConstants.deleteTokenMaxAge) {
       final deleted = await CloudinaryService.deleteByToken(previousToken);
       if (kDebugMode) {
         debugPrint(
@@ -283,15 +290,15 @@ class UserController extends GetxController {
       );
     }
 
-    await storage.remove(_deleteTokenKey(uid));
-    await storage.remove(_deleteTokenAtKey(uid));
+    await storage.removeData(_deleteTokenKey(uid));
+    await storage.removeData(_deleteTokenAtKey(uid));
   }
 
   Future<void> _saveProfileDeleteToken(String uid, String? deleteToken) async {
-    final storage = GetStorage();
+    final storage = AppLocalStorage();
     if (deleteToken != null && deleteToken.isNotEmpty) {
-      await storage.write(_deleteTokenKey(uid), deleteToken);
-      await storage.write(
+      await storage.saveData(_deleteTokenKey(uid), deleteToken);
+      await storage.saveData(
         _deleteTokenAtKey(uid),
         DateTime.now().millisecondsSinceEpoch,
       );
@@ -301,8 +308,8 @@ class UserController extends GetxController {
         );
       }
     } else {
-      await storage.remove(_deleteTokenKey(uid));
-      await storage.remove(_deleteTokenAtKey(uid));
+      await storage.removeData(_deleteTokenKey(uid));
+      await storage.removeData(_deleteTokenAtKey(uid));
       if (kDebugMode) {
         debugPrint(
           '[PROFILE IMAGE CLEANUP] No delete_token in Cloudinary response. '
@@ -313,12 +320,8 @@ class UserController extends GetxController {
   }
 
   Future<ImageSource?> _pickImageSource(BuildContext context) {
-    final isDark = AppHelperFunctions.isDarkMode(context);
-    final sheetBgColor = isDark ? AppColors.cardBlack : AppColors.light;
-
     return showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: sheetBgColor,
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
@@ -333,7 +336,7 @@ class UserController extends GetxController {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Profile Photo',
+                  AppText.profilePhoto,
                   style: Theme.of(sheetContext).textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppSizes.spaceBtwItems),
@@ -342,7 +345,7 @@ class UserController extends GetxController {
                     _buildSourceOption(
                       context: sheetContext,
                       icon: Icons.photo_camera_outlined,
-                      label: 'Camera',
+                      label: AppText.camera,
                       onTap: () =>
                           Navigator.of(sheetContext).pop(ImageSource.camera),
                     ),
@@ -350,7 +353,7 @@ class UserController extends GetxController {
                     _buildSourceOption(
                       context: sheetContext,
                       icon: Icons.photo_library_outlined,
-                      label: 'Gallery',
+                      label: AppText.gallery,
                       onTap: () =>
                           Navigator.of(sheetContext).pop(ImageSource.gallery),
                     ),
@@ -381,8 +384,8 @@ class UserController extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: AppSizes.imagePickerOptionSize,
+              height: AppSizes.imagePickerOptionSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isDark ? AppColors.surfaceBlack : AppColors.white,
@@ -427,8 +430,8 @@ class UserController extends GetxController {
       } catch (_) {}
       if (!CloudinaryService.isPngOrJpg(pickedImage, headerBytes: headerBytes)) {
         AppLoaders.warningSnackBar(
-          title: 'Unsupported Format',
-          message: 'Only PNG and JPG images are supported.',
+          title: AppText.unsupportedFormatTitle,
+          message: AppText.unsupportedImageFormatMessage,
         );
         return;
       }
@@ -451,8 +454,8 @@ class UserController extends GetxController {
           AuthenticationRepository.instance.authUser?.uid ?? user.value.id;
       if (uid.isEmpty) {
         AppLoaders.errorSnackBar(
-          title: 'Oh Snap!',
-          message: 'User is not authenticated.',
+          title: AppText.ohSnap,
+          message: AppText.userNotAuthenticated,
         );
         return;
       }
@@ -461,7 +464,7 @@ class UserController extends GetxController {
 
       final uploadResult = await uploadImageWithDetails(
         imageToUpload,
-        folder: 'ecom/user/profileImages/$uid',
+        folder: '${CloudinaryConstants.profileImagesFolder}/$uid',
       );
 
       // Save secure_url to Firestore: Users/{uid} → ProfilePicture
@@ -475,12 +478,12 @@ class UserController extends GetxController {
       await _saveProfileDeleteToken(uid, uploadResult.deleteToken);
 
       AppLoaders.successSnackBar(
-        title: 'Congratulations',
-        message: 'Your Profile Image has been updated!',
+        title: AppText.profileImageUpdatedTitle,
+        message: AppText.profileImageUpdatedMessage,
       );
     } catch (e) {
       AppLoaders.errorSnackBar(
-        title: 'Oh Snap!',
+        title: AppText.ohSnap,
         message: e.toString(),
       );
     } finally {

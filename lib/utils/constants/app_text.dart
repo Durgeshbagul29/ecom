@@ -65,4 +65,31 @@ class AppText {
   static const String searchBarTitle = 'Search in ECom';
   static const String popularCategories = 'Popular Categories';
 
+  // Profile & Account
+  static const String profilePhoto = 'Profile Photo';
+  static const String camera = 'Camera';
+  static const String gallery = 'Gallery';
+  static const String deleteAccountTitle = 'Delete Account';
+  static const String deleteAccountMessage =
+      'Are you sure you want to delete your account permanently? This action is not reversible and all of your data will be removed permanently.';
+  static const String delete = 'Delete';
+  static const String cancel = 'Cancel';
+  static const String processing = 'Processing..';
+  static const String processingTitle = 'Processing';
+  static const String errorTitle = 'Error';
+  static const String ohSnap = 'Oh Snap!';
+  static const String dataNotSaved = 'Data not saved';
+  static const String dataNotSavedMessage =
+      'Something went wrong while saving your information,. You can re-save your data in your Profile.';
+  static const String noAuthenticatedUser = 'No authenticated user found.';
+  static const String userNotAuthenticated = 'User is not authenticated.';
+  static const String unsupportedFormatTitle = 'Unsupported Format';
+  static const String unsupportedImageFormatMessage =
+      'Only PNG and JPG images are supported.';
+  static const String profileImageUpdatedTitle = 'Congratulations';
+  static const String profileImageUpdatedMessage =
+      'Your Profile Image has been updated!';
+  static const String genericErrorMessage =
+      'Something went wrong. Please try again.';
+
 }

@@ -34,6 +34,7 @@ class AppSizes{
   static const double buttonRadius = 12.0;
   static const double buttonWidth = 120.0;
   static const double searchBarHeight = 50.0;
+  static const double imagePickerOptionSize = 56.0;
 
   // AppBar height
   static const double appBarHeight = 56.0;
