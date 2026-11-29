@@ -74,6 +74,7 @@ class AppText {
       'Are you sure you want to delete your account permanently? This action is not reversible and all of your data will be removed permanently.';
   static const String delete = 'Delete';
   static const String cancel = 'Cancel';
+  static const String ok = 'OK';
   static const String processing = 'Processing..';
   static const String processingTitle = 'Processing';
   static const String errorTitle = 'Error';

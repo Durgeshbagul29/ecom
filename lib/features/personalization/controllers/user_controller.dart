@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:ecom/common/widgets/dialogs/app_dialog.dart';
+import 'package:ecom/common/widgets/image_source_picker/image_source_picker_sheet.dart';
 import 'package:ecom/common/widgets/profile_image_cropper/profile_image_cropper.dart';
 import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
@@ -9,10 +11,7 @@ import 'package:ecom/features/personalization/models/user_model.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/re_authentication_user_login.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
-import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
-import 'package:ecom/utils/constants/sizes.dart';
-import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
 import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/full_screen_loader.dart';
@@ -40,12 +39,14 @@ class UserController extends GetxController {
   final verifyPassword = TextEditingController();
   GlobalKey<FormState> reAuthFormKey = GlobalKey<FormState>();
 
+  /// Fetches the current user's profile record as soon as the controller initializes.
   @override
   void onInit() {
     super.onInit();
     fetchUserRecord();
   }
 
+  /// Loads the signed-in user's details from Firestore into reactive state.
   Future<void> fetchUserRecord() async {
     try {
       final authUser = FirebaseAuth.instance.currentUser;
@@ -79,6 +80,7 @@ class UserController extends GetxController {
     }
   }
 
+  /// Creates and persists a Firestore user record after social or first-time sign-in.
   Future<void> saveUserRecord(UserCredential? userCredential) async {
     try {
       await fetchUserRecord();
@@ -131,30 +133,16 @@ class UserController extends GetxController {
     }
   }
 
+  /// Prompts the user to confirm permanent account deletion before proceeding.
   void deleteAccountWarningPopup() {
-    Get.defaultDialog(
-      contentPadding: const EdgeInsets.all(AppSizes.md),
+    AppDialog.showDelete(
       title: AppText.deleteAccountTitle,
-      middleText: AppText.deleteAccountMessage,
-      confirm: ElevatedButton(
-        onPressed: () async {
-          Navigator.of(Get.overlayContext!).pop();
-          deleteUserAccount();
-        },
-        style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.error,
-            side: const BorderSide(color: AppColors.error)),
-        child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSizes.lg),
-            child: Text(AppText.delete)),
-      ),
-      cancel: OutlinedButton(
-        child: const Text(AppText.cancel),
-        onPressed: () => Navigator.of(Get.overlayContext!).pop(),
-      ),
+      message: AppText.deleteAccountMessage,
+      onConfirm: deleteUserAccount,
     );
   }
 
+  /// Re-authenticates the user based on sign-in provider and deletes their account.
   void deleteUserAccount() async {
     try {
       FullScreenLoader.openLoadingDialog(
@@ -198,6 +186,7 @@ class UserController extends GetxController {
     }
   }
 
+  /// Verifies email and password credentials before completing account deletion.
   Future<void> reAuthenticateEmailAndPassword() async {
     try {
       FullScreenLoader.openLoadingDialog(
@@ -234,6 +223,7 @@ class UserController extends GetxController {
     }
   }
 
+  /// Uploads an image to Cloudinary and returns full metadata including delete tokens.
   Future<CloudinaryUploadResult> uploadImageWithDetails(
     XFile image, {
     String? folder,
@@ -251,16 +241,20 @@ class UserController extends GetxController {
     }
   }
 
+  /// Uploads an image to Cloudinary and returns only its secure download URL.
   Future<String> uploadImage(XFile image, {String? folder}) async {
     final result = await uploadImageWithDetails(image, folder: folder);
     return result.secureUrl;
   }
 
+  /// Builds the local storage key for a user's last Cloudinary profile delete token.
   String _deleteTokenKey(String uid) =>
       '${CloudinaryConstants.profileDeleteTokenKeyPrefix}$uid';
+  /// Builds the local storage key for when the profile delete token was saved.
   String _deleteTokenAtKey(String uid) =>
       '${CloudinaryConstants.profileDeleteTokenAtKeyPrefix}$uid';
 
+  /// Cleans up the previous Cloudinary profile image if its delete token is still valid.
   Future<void> _deletePreviousProfileImageIfPossible(String uid) async {
     final storage = AppLocalStorage();
     final previousToken = storage.readData<String>(_deleteTokenKey(uid));
@@ -294,6 +288,7 @@ class UserController extends GetxController {
     await storage.removeData(_deleteTokenAtKey(uid));
   }
 
+  /// Stores or clears the latest Cloudinary delete token for future profile cleanup.
   Future<void> _saveProfileDeleteToken(String uid, String? deleteToken) async {
     final storage = AppLocalStorage();
     if (deleteToken != null && deleteToken.isNotEmpty) {
@@ -319,90 +314,7 @@ class UserController extends GetxController {
     }
   }
 
-  Future<ImageSource?> _pickImageSource(BuildContext context) {
-    return showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.defaultSpace,
-              AppSizes.sm,
-              AppSizes.defaultSpace,
-              AppSizes.defaultSpace,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppText.profilePhoto,
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSizes.spaceBtwItems),
-                Row(
-                  children: [
-                    _buildSourceOption(
-                      context: sheetContext,
-                      icon: Icons.photo_camera_outlined,
-                      label: AppText.camera,
-                      onTap: () =>
-                          Navigator.of(sheetContext).pop(ImageSource.camera),
-                    ),
-                    const SizedBox(width: AppSizes.spaceBtwSections),
-                    _buildSourceOption(
-                      context: sheetContext,
-                      icon: Icons.photo_library_outlined,
-                      label: AppText.gallery,
-                      onTap: () =>
-                          Navigator.of(sheetContext).pop(ImageSource.gallery),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSourceOption({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    final isDark = AppHelperFunctions.isDarkMode(context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.sm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: AppSizes.imagePickerOptionSize,
-              height: AppSizes.imagePickerOptionSize,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isDark ? AppColors.surfaceBlack : AppColors.white,
-                border: Border.all(
-                  color: isDark ? AppColors.darkerGrey : AppColors.grey,
-                ),
-              ),
-              child: Icon(icon, color: AppColors.primary, size: AppSizes.iconMd),
-            ),
-            const SizedBox(height: AppSizes.sm),
-            Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ),
-      ),
-    );
-  }
-
+  /// Guides the user through picking, cropping, validating, and uploading a profile picture.
   Future<void> uploadUserProfilePicture({
     ImageSource? source,
   }) async {
@@ -414,7 +326,7 @@ class UserController extends GetxController {
       final initialContext = Get.context;
       final selectedSource = source ??
           (initialContext != null
-              ? await _pickImageSource(initialContext)
+              ? await ImageSourcePickerSheet.show(initialContext)
               : ImageSource.gallery);
       if (selectedSource == null) return;
 
