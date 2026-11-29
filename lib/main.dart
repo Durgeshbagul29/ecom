@@ -1,3 +1,4 @@
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -11,10 +12,15 @@ import 'firebase_options.dart';
 /// ---------- Entry Point Of Flutter App ----------
 Future<void> main() async {
   /// Widgets flutter binding
-  WidgetsFlutterBinding.ensureInitialized();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
 
   /// System UI Mode Edge-to-Edge for modern Android & iOS
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  final isDark =
+      widgetsBinding.platformDispatcher.platformBrightness == Brightness.dark;
+  SystemChrome.setSystemUIOverlayStyle(
+    AppSystemUiOverlay.getOverlayStyle(isDark: isDark),
+  );
 
   /// GetX Local Storage
   await GetStorage.init();

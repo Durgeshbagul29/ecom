@@ -1,5 +1,7 @@
 import 'package:ecom/bindings/general_bindings.dart';
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/utils/constants/colors.dart';
+import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,17 +23,25 @@ class EComApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       // set dark theme
       darkTheme: AppTheme.darkTheme,
+      // Keep Android/iOS system bars synchronized with active light/dark theme across all routes.
+      builder: (context, child) {
+        return AppSystemUiOverlay(
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       // when app running then load
       initialBinding: GeneralBindings(),
       // Show loader or circular progress indicator meanwhile authentication repository is deciding to show relevant screen.
       home: Builder(
         builder: (context) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final isDark = AppHelperFunctions.isDarkMode(context);
           return Scaffold(
-            backgroundColor: isDark ? const Color(0xFF121212) : Colors.white,
-            body: Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
+            backgroundColor: isDark ? AppColors.charcoalBlack : AppColors.white,
+            body: const SafeArea(
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                ),
               ),
             ),
           );

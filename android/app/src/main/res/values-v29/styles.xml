@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 29+ disables forced dark and translucent contrast scrims for true edge-to-edge -->
+    <style name="Base.V29.LaunchTheme" parent="Base.V28.LaunchTheme">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+
+    <style name="Base.LaunchTheme" parent="Base.V29.LaunchTheme" />
+
+    <style name="Base.V29.NormalTheme" parent="Base.V28.NormalTheme">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+
+    <style name="Base.NormalTheme" parent="Base.V29.NormalTheme" />
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 28+ display cutout support across LaunchTheme and NormalTheme -->
+    <style name="Base.V28.LaunchTheme" parent="Base.V27.LaunchTheme">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="Base.LaunchTheme" parent="Base.V28.LaunchTheme" />
+
+    <style name="Base.V28.NormalTheme" parent="Base.V27.NormalTheme">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="Base.NormalTheme" parent="Base.V28.NormalTheme" />
+</resources>

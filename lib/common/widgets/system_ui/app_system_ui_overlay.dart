@@ -11,6 +11,7 @@ class AppSystemUiOverlay extends StatelessWidget {
     this.statusBarIconBrightness,
     this.navigationBarColor,
     this.navigationBarIconBrightness,
+    this.navigationBarDividerColor,
   });
 
   final Widget child;
@@ -18,6 +19,7 @@ class AppSystemUiOverlay extends StatelessWidget {
   final Brightness? statusBarIconBrightness;
   final Color? navigationBarColor;
   final Brightness? navigationBarIconBrightness;
+  final Color? navigationBarDividerColor;
 
   /// Returns standard edge-to-edge overlay style based on dark mode
   static SystemUiOverlayStyle getOverlayStyle({
@@ -26,6 +28,7 @@ class AppSystemUiOverlay extends StatelessWidget {
     Brightness? statusBarIconBrightness,
     Color? navigationBarColor,
     Brightness? navigationBarIconBrightness,
+    Color? navigationBarDividerColor,
   }) {
     return SystemUiOverlayStyle(
       statusBarColor: statusBarColor ?? Colors.transparent,
@@ -36,7 +39,8 @@ class AppSystemUiOverlay extends StatelessWidget {
       systemNavigationBarColor: navigationBarColor ?? Colors.transparent,
       systemNavigationBarIconBrightness:
           navigationBarIconBrightness ?? (isDark ? Brightness.light : Brightness.dark),
-      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarDividerColor:
+          navigationBarDividerColor ?? Colors.transparent,
       systemNavigationBarContrastEnforced: false,
     );
   }
@@ -52,6 +56,7 @@ class AppSystemUiOverlay extends StatelessWidget {
         statusBarIconBrightness: statusBarIconBrightness,
         navigationBarColor: navigationBarColor,
         navigationBarIconBrightness: navigationBarIconBrightness,
+        navigationBarDividerColor: navigationBarDividerColor,
       ),
       child: child,
     );

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_background">#FFFFFF</color>
+    <!-- Translucent dark scrim used only on API 24-26 where dark navigation icons are unsupported -->
+    <color name="legacy_light_nav_bar">#801B1B1B</color>
 </resources>

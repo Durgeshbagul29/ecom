@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 30+ uses 'always' cutout mode (required for Android 15+ edge-to-edge enforcement) -->
+    <style name="Base.V30.LaunchTheme" parent="Base.V29.LaunchTheme">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+
+    <style name="Base.LaunchTheme" parent="Base.V30.LaunchTheme" />
+
+    <style name="Base.V30.NormalTheme" parent="Base.V29.NormalTheme">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+
+    <style name="Base.NormalTheme" parent="Base.V30.NormalTheme" />
+</resources>
