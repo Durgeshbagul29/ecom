@@ -4,7 +4,7 @@ import 'package:ecom/common/widgets/loaders/shimmer.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/chnage_name.dart';
-import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_viewer.dart';
+import 'package:ecom/common/widgets/profile_image_viewer/profile_image_viewer.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/profile_menu.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';

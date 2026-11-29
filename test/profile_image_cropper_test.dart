@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_cropper.dart';
-import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_viewer.dart';
+import 'package:ecom/common/widgets/profile_image_viewer/profile_image_viewer.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
