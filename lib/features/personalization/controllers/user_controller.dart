@@ -1,11 +1,11 @@
 import 'dart:io';
 
+import 'package:ecom/common/widgets/profile_image_cropper/profile_image_cropper.dart';
 import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
 import 'package:ecom/features/authentication/screens/login/login_screen.dart';
 import 'package:ecom/features/personalization/models/user_model.dart';
-import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_cropper.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/re_authentication_user_login.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';

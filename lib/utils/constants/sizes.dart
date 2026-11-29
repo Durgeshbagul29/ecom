@@ -87,4 +87,18 @@ class AppSizes{
   // Brand Sizes
   static const double brandCardWidth = 170.0; // 170
   static const double brandCardHeight = 70.0; // 70
+
+  // Image Cropper Sizes
+  static const double cropBoxMinSize = 180.0;
+  static const double cropBoxMaxSize = 460.0;
+  static const double cropBoxDefaultSize = 300.0;
+  static const double cropCornerLength = 20.0;
+  static const double cropGridStrokeWidth = 0.8;
+  static const double cropCircleGuideStrokeWidth = 1.0;
+  static const double cropBorderStrokeWidth = 1.8;
+  static const double cropCornerStrokeWidth = 3.5;
+  static const double cropSliderIconSize = 20.0;
+  static const double cropActionIconSize = 18.0;
+  static const double cropActionButtonVerticalPadding = 10.0;
+  static const double cropLoaderStrokeWidth = 2.0;
 }

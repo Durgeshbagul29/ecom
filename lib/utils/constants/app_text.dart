@@ -92,4 +92,14 @@ class AppText {
   static const String genericErrorMessage =
       'Something went wrong. Please try again.';
 
+  // Image Cropper
+  static const String moveAndScale = 'Move and Scale';
+  static const String rotate90 = 'Rotate 90°';
+  static const String reset = 'Reset';
+  static const String saving = 'Saving...';
+  static const String unableToLoadImageMessage =
+      'Unable to load the selected image. Please choose a valid PNG or JPG image.';
+  static const String imageProcessFailedMessage =
+      'Failed to process image. Please try again.';
+
 }
