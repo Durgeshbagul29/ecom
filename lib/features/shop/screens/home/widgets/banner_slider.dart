@@ -28,7 +28,7 @@ class BannerSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get already created instance of a home controller
-    final controller = Get.put(HomeController());
+    final controller = HomeController.instance;
 
     return Column(
       children: [

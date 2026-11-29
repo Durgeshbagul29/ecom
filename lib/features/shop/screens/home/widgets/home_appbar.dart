@@ -13,7 +13,7 @@ class HomeAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(UserController());
+    final controller = UserController.instance;
 
     return CustomAppBar(
       title: Column(
@@ -35,7 +35,8 @@ class HomeAppBar extends StatelessWidget {
                 ),
               );
             } else {
-              return Text(controller.user.value.fullName,
+              return Text(
+                controller.displayName,
                 style: Theme.of(context).textTheme.headlineSmall!.apply(color: AppColors.white),
               );
             }

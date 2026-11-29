@@ -107,7 +107,7 @@ class SignupController extends GetxController {
         debugPrint('=============================================================================');
       }
 
-      final userRepository = Get.put(UserRepository());
+      final userRepository = UserRepository.instance;
       try {
         await userRepository.saveUserRecord(newUser);
 

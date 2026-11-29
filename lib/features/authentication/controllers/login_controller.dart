@@ -134,12 +134,17 @@ class LoginController extends GetxController {
       // Login user using Google Account
       final userCredentials = await AuthenticationRepository.instance.signInWithGoogle();
 
+      if (userCredentials == null) {
+        FullScreenLoader.stopLoading();
+        return;
+      }
+
       if (kDebugMode) {
         debugPrint('==================== [LOGIN SCREEN - GOOGLE SIGN-IN RESPONSE] ====================');
         debugPrint('Status: Google Sign-In Successful');
-        debugPrint('User UID: ${userCredentials?.user?.uid}');
-        debugPrint('User Email: ${userCredentials?.user?.email}');
-        debugPrint('Display Name: ${userCredentials?.user?.displayName}');
+        debugPrint('User UID: ${userCredentials.user?.uid}');
+        debugPrint('User Email: ${userCredentials.user?.email}');
+        debugPrint('Display Name: ${userCredentials.user?.displayName}');
         debugPrint('==================================================================================');
       }
 

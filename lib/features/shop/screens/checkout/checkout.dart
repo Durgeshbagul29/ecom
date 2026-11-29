@@ -6,7 +6,7 @@ import 'package:ecom/features/shop/screens/cart/widgets/cart_product_items.dart'
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_amount_section.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_payment_section.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/delivery_address_section.dart';
-import 'package:ecom/navigation_menu.dart';
+import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
@@ -79,7 +79,7 @@ class CheckoutScreen extends StatelessWidget {
               image: AppImages.successDoneAnimation,
               title: 'Payment Success!',
               subTitle: 'Your item will be shipped soon!',
-              onTap: () => Get.offAll(() => const NavigationMenu())
+              onTap: () => Get.offAllNamed(AppRoutes.navigationMenu)
             ),
           ),
           child: Text('Checkout ₹2200.00'),

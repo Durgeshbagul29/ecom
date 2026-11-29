@@ -19,7 +19,7 @@ class UpdateNameController extends GetxController {
 
   // Instances
   final userController = UserController.instance;
-  final userRepository = Get.put(UserRepository());
+  final userRepository = UserRepository.instance;
 
   // Form Key
   GlobalKey<FormState> updateUserNameFormKey =

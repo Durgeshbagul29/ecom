@@ -17,7 +17,7 @@ class WishlistScreen extends StatelessWidget {
       appBar: CustomAppBar(
         title: Text('Wishlist', style: Theme.of(context).textTheme.headlineMedium),
         actions: [
-          AppCircularIcon(icon: Iconsax.add, onPressed: () => Get.to(const HomeScreen())),
+          AppCircularIcon(icon: Iconsax.add, onPressed: () => Get.to(() => const HomeScreen())),
         ],
       ),
       body: SingleChildScrollView(

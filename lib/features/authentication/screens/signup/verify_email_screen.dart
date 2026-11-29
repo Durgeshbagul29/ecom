@@ -17,7 +17,11 @@ class VerifyEmailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(VerifyEmailController());
+    final controller = Get.isRegistered<VerifyEmailController>()
+        ? Get.find<VerifyEmailController>()
+        : Get.put(VerifyEmailController());
+    final resolvedEmail =
+        email ?? (Get.arguments is String ? Get.arguments as String : null);
 
     return Scaffold(
       appBar: AppBar(
@@ -49,7 +53,7 @@ class VerifyEmailScreen extends StatelessWidget {
               SizedBox(height: AppSizes.spaceBtwItems),
 
               /// Email
-              Text(email ?? '',style: Theme.of(context).textTheme.bodyMedium),
+              Text(resolvedEmail ?? '', style: Theme.of(context).textTheme.bodyMedium),
               SizedBox(height: AppSizes.spaceBtwItems),
 
               /// Subtitle

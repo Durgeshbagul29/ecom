@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 
 class HomeController extends GetxController {
-  static HomeController get instance => Get.find();
+  static HomeController get instance => Get.isRegistered<HomeController>()
+      ? Get.find<HomeController>()
+      : Get.put<HomeController>(HomeController());
 
   final carouselCurrentIndex = 0.obs;
 
-  void updatePageIndicator(index)  {
+  void updatePageIndicator(int index) {
     carouselCurrentIndex.value = index;
   }
 }

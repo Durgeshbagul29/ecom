@@ -77,7 +77,7 @@ class UserProfileTile extends StatelessWidget {
           );
         }
         return Text(
-          controller.user.value.fullName,
+          controller.displayName,
           style: Theme.of(context)
               .textTheme
               .headlineSmall!
@@ -98,7 +98,7 @@ class UserProfileTile extends StatelessWidget {
           );
         }
         return Text(
-          controller.user.value.email,
+          controller.displayEmail,
           style: Theme.of(context)
               .textTheme
               .bodyMedium!

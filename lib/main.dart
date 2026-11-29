@@ -25,11 +25,16 @@ Future<void> main() async {
   /// GetX Local Storage
   await GetStorage.init();
 
-  /// Initialize Firebase & Authentication Repository
-  /// await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  /// Initialize Firebase & register permanent AuthenticationRepository
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
-  ).then((FirebaseApp value) => Get.put(AuthenticationRepository()));
+  );
+  if (!Get.isRegistered<AuthenticationRepository>()) {
+    Get.put<AuthenticationRepository>(
+      AuthenticationRepository(),
+      permanent: true,
+    );
+  }
 
   runApp(const EComApp());
 }

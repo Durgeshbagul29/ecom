@@ -1,48 +1,88 @@
+import 'package:ecom/bindings/general_bindings.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
-import 'package:ecom/features/authentication/screens/login/login_screen.dart';
-import 'package:ecom/features/authentication/screens/onboarding/onboarding.dart';
-import 'package:ecom/features/authentication/screens/signup/verify_email_screen.dart';
+import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/navigation_menu.dart';
+import 'package:ecom/routes/app_routes.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthenticationRepository extends GetxController {
   static AuthenticationRepository get instance => Get.find();
-  final _auth = FirebaseAuth.instance;
+
+  FirebaseAuth? get _authOrNull =>
+      Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
 
   // Variables
   final deviceStorage = GetStorage();
+  bool _initialRedirectTriggered = false;
+  bool _isRedirecting = false;
 
   /// Get Authenticated User Data - (Getter Method)
-  User? get authUser => _auth.currentUser;
+  User? get authUser => _authOrNull?.currentUser;
 
-  // Called from main.dart on app launch
   @override
   void onReady() {
-    // Redirect to the appropriate screen
-    screenRedirect();
+    super.onReady();
+    // Only redirect here if GetMaterialApp and core bindings are already mounted.
+    if (Get.key.currentState?.mounted == true &&
+        Get.isRegistered<UserRepository>()) {
+      handleInitialRedirect();
+    }
   }
 
-  /// Function to show relevant screen
-  screenRedirect() async {
-    User? user = _auth.currentUser;
-    //
-    if (user != null) {
-      if (user.emailVerified) {
-        Get.offAll(() => const NavigationMenu());
+  /// Idempotent startup redirect invoked once GetMaterialApp & GeneralBindings are ready.
+  Future<void> handleInitialRedirect() async {
+    if (_initialRedirectTriggered) return;
+    _initialRedirectTriggered = true;
+    await screenRedirect();
+  }
+
+  /// Function to show relevant screen without duplicate or premature navigation.
+  Future<void> screenRedirect() async {
+    if (_isRedirecting) return;
+
+    final navigatorState = Get.key.currentState;
+    if (navigatorState == null || !navigatorState.mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        screenRedirect();
+      });
+      return;
+    }
+
+    // Ensure core bindings exist even if triggered outside GetMaterialApp.
+    if (!Get.isRegistered<UserRepository>()) {
+      GeneralBindings().dependencies();
+    }
+
+    _isRedirecting = true;
+    try {
+      final User? user = authUser;
+      if (user != null) {
+        if (user.emailVerified) {
+          if (Get.currentRoute == AppRoutes.navigationMenu) return;
+          Get.offAllNamed(AppRoutes.navigationMenu);
+        } else {
+          if (Get.currentRoute == AppRoutes.verifyEmail) return;
+          Get.offAllNamed(AppRoutes.verifyEmail, arguments: user.email);
+        }
       } else {
-        Get.offAll(() => VerifyEmailScreen(email: _auth.currentUser?.email));
+        /// Local Storage check first time or not
+        deviceStorage.writeIfNull('isFirstTime', true);
+        final targetRoute = deviceStorage.read('isFirstTime') != true
+            ? AppRoutes.login
+            : AppRoutes.onboarding;
+        if (Get.currentRoute == targetRoute) return;
+        Get.offAllNamed(targetRoute);
       }
-    } else {
-      /// Local Storage check first time or not
-      deviceStorage.writeIfNull('isFirstTime', true);
-      deviceStorage.read('isFirstTime') != true
-          ? Get.offAll(() => const LoginScreen())
-          : Get.offAll(() => const OnBoardingScreen());
+    } finally {
+      _isRedirecting = false;
     }
   }
 
@@ -365,12 +405,18 @@ class AuthenticationRepository extends GetxController {
     }
     try {
       await FirebaseAuth.instance.signOut();
+      if (Get.isRegistered<UserController>()) {
+        Get.find<UserController>().resetUserState();
+      }
+      if (Get.isRegistered<NavigationController>()) {
+        Get.find<NavigationController>().resetIndex();
+      }
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: LOGOUT RESPONSE] ====================');
         debugPrint('Status: User Signed Out Successfully');
         debugPrint('======================================================================');
       }
-      Get.offAll(() => const LoginScreen());
+      Get.offAllNamed(AppRoutes.login);
     } on FirebaseAuthException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: LOGOUT FIREBASE ERROR] ====================');
@@ -493,11 +539,19 @@ class AuthenticationRepository extends GetxController {
       final uid = user.uid;
 
       // Delete Firestore user record
-      final userRepo = Get.isRegistered<UserRepository>() ? Get.find<UserRepository>() : Get.put(UserRepository());
+      final userRepo = Get.isRegistered<UserRepository>()
+          ? Get.find<UserRepository>()
+          : Get.put<UserRepository>(UserRepository(), permanent: true);
       await userRepo.removeUserRecord(uid);
 
       // Delete Firebase Auth user
       await user.delete();
+      if (Get.isRegistered<UserController>()) {
+        Get.find<UserController>().resetUserState();
+      }
+      if (Get.isRegistered<NavigationController>()) {
+        Get.find<NavigationController>().resetIndex();
+      }
 
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: DELETE ACCOUNT RESPONSE] ====================');

@@ -1,5 +1,6 @@
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
+import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class NoInternetScreen extends StatelessWidget {
@@ -9,7 +10,9 @@ class NoInternetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppHelperFunctions.isDarkMode(context);
     return Scaffold(
+      backgroundColor: isDark ? AppColors.charcoalBlack : AppColors.white,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -19,19 +22,15 @@ class NoInternetScreen extends StatelessWidget {
               children: [
                 Image.asset(AppImages.noInternet, height: 200),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   "Ooops!",
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   "You’re offline. Please check your Wi-Fi or mobile data and try again.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: Colors.black54),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton.icon(
@@ -40,6 +39,7 @@ class NoInternetScreen extends StatelessWidget {
                   label: const Text("Try Again"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 30,
                       vertical: 14,

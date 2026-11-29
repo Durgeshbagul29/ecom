@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ecom/common/widgets/dialogs/app_dialog.dart';
@@ -6,9 +7,9 @@ import 'package:ecom/common/widgets/profile_image_cropper/profile_image_cropper.
 import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
-import 'package:ecom/features/authentication/screens/login/login_screen.dart';
 import 'package:ecom/features/personalization/models/user_model.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/re_authentication_user_login.dart';
+import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:ecom/utils/constants/images.dart';
@@ -17,6 +18,7 @@ import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/full_screen_loader.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,48 +26,188 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class UserController extends GetxController {
-  static UserController get instance =>
-      Get.isRegistered<UserController>() ? Get.find<UserController>() : Get.put(
-          UserController());
+  UserController({
+    UserRepository? repository,
+    User? Function()? currentAuthUserProvider,
+    Future<UserFetchResult> Function()? fetchUserDetailsOverride,
+  })  : _repository = repository,
+        _currentAuthUserProvider = currentAuthUserProvider,
+        _fetchUserDetailsOverride = fetchUserDetailsOverride;
+
+  static UserController get instance => Get.isRegistered<UserController>()
+      ? Get.find<UserController>()
+      : Get.put<UserController>(UserController(), permanent: true);
+
+  final UserRepository? _repository;
+  final User? Function()? _currentAuthUserProvider;
+  final Future<UserFetchResult> Function()? _fetchUserDetailsOverride;
 
   final profileLoading = false.obs;
   final imageUploading = false.obs;
+  final profileError = RxnString();
+  final isProfileMissing = false.obs;
+  final isSessionExpired = false.obs;
+  final hasLoadedProfile = false.obs;
   Rx<UserModel> user = UserModel.empty().obs;
-  final userRepo = Get.isRegistered<UserRepository>() ? Get.find<
-      UserRepository>() : Get.put(UserRepository());
+
+  UserRepository get userRepo => _repository ?? UserRepository.instance;
 
   final hidePassword = false.obs;
   final verifyEmail = TextEditingController();
   final verifyPassword = TextEditingController();
   GlobalKey<FormState> reAuthFormKey = GlobalKey<FormState>();
 
-  /// Fetches the current user's profile record as soon as the controller initializes.
+  Future<void>? _activeFetchFuture;
+  String? _lastFetchedUid;
+
+  User? get _currentAuthUser {
+    final provider = _currentAuthUserProvider;
+    if (provider != null) {
+      return provider();
+    }
+    if (Get.isRegistered<AuthenticationRepository>()) {
+      return AuthenticationRepository.instance.authUser;
+    }
+    if (Firebase.apps.isNotEmpty) {
+      return FirebaseAuth.instance.currentUser;
+    }
+    return null;
+  }
+
+  /// Display-safe user name that falls back to Firebase Auth metadata if needed.
+  String get displayName {
+    final full = user.value.fullName.trim();
+    if (full.isNotEmpty) return full;
+    return authDisplayNameFallback;
+  }
+
+  /// Display-safe email that falls back to Firebase Auth email if needed.
+  String get displayEmail {
+    final email = user.value.email.trim();
+    if (email.isNotEmpty) return email;
+    return _currentAuthUser?.email?.trim() ?? '';
+  }
+
+  String get authDisplayNameFallback {
+    final authUser = _currentAuthUser;
+    if (authUser == null) return 'User';
+    final display = authUser.displayName?.trim() ?? '';
+    if (display.isNotEmpty) return display;
+    final email = authUser.email?.trim() ?? '';
+    if (email.contains('@')) return email.split('@').first;
+    return 'User';
+  }
+
+  /// Fetches the current user's profile record only when an authenticated user exists.
   @override
   void onInit() {
     super.onInit();
-    fetchUserRecord();
+    if (_fetchUserDetailsOverride != null || _currentAuthUser != null) {
+      ensureUserLoaded();
+    }
+  }
+
+  @override
+  void onClose() {
+    verifyEmail.dispose();
+    verifyPassword.dispose();
+    super.onClose();
+  }
+
+  /// Ensures user details are fetched once per active session without duplicate calls.
+  Future<void> ensureUserLoaded() {
+    final active = _activeFetchFuture;
+    if (active != null) return active;
+
+    final uid = _currentAuthUser?.uid;
+    final alreadyLoadedForSession = _fetchUserDetailsOverride != null ||
+        (uid != null && uid.isNotEmpty && _lastFetchedUid == uid);
+    if (alreadyLoadedForSession &&
+        hasLoadedProfile.value &&
+        profileError.value == null &&
+        !isProfileMissing.value) {
+      return Future<void>.value();
+    }
+
+    return fetchUserRecord();
   }
 
   /// Loads the signed-in user's details from Firestore into reactive state.
-  Future<void> fetchUserRecord() async {
+  Future<void> fetchUserRecord({bool forceRefresh = false}) {
+    final active = _activeFetchFuture;
+    if (active != null) return active;
+
+    if (!forceRefresh &&
+        _fetchUserDetailsOverride == null &&
+        _lastFetchedUid != null &&
+        _lastFetchedUid == _currentAuthUser?.uid &&
+        hasLoadedProfile.value &&
+        profileError.value == null &&
+        !isProfileMissing.value) {
+      return Future<void>.value();
+    }
+
+    final future = _performFetchUserRecord();
+    _activeFetchFuture = future;
+    return future;
+  }
+
+  Future<void> _performFetchUserRecord() async {
     try {
-      final authUser = FirebaseAuth.instance.currentUser;
-      if (authUser == null) {
+      final authUser = _currentAuthUser;
+      if (_fetchUserDetailsOverride == null && authUser == null) {
         user(UserModel.empty());
+        profileError.value = null;
+        isProfileMissing.value = false;
+        isSessionExpired.value = false;
+        hasLoadedProfile.value = false;
+        _lastFetchedUid = null;
         return;
       }
 
       profileLoading.value = true;
+      profileError.value = null;
+      isSessionExpired.value = false;
+
       if (kDebugMode) {
         debugPrint('==================== [USER CONTROLLER - FETCH RECORD REQUEST] ====================');
-        debugPrint('Action: fetchUserDetails for UID: ${authUser.uid}');
+        debugPrint('Action: fetchUserDetails for UID: ${authUser?.uid ?? 'test'}');
         debugPrint('==================================================================================');
       }
-      final fetchedUser = await userRepo.fetchUserDetails();
-      user(fetchedUser);
+
+      final result = await _fetchWithTransientRetry();
+
+      switch (result.status) {
+        case UserFetchStatus.success:
+          user(result.user);
+          isProfileMissing.value = false;
+          isSessionExpired.value = false;
+          profileError.value = null;
+          hasLoadedProfile.value = true;
+          _lastFetchedUid = result.user.id.isNotEmpty ? result.user.id : authUser?.uid;
+          break;
+        case UserFetchStatus.missingDocument:
+        case UserFetchStatus.emptyData:
+          user(result.user);
+          isProfileMissing.value = true;
+          isSessionExpired.value = false;
+          profileError.value = null;
+          hasLoadedProfile.value = true;
+          _lastFetchedUid = authUser?.uid;
+          break;
+        case UserFetchStatus.unauthenticated:
+          user(UserModel.empty());
+          isProfileMissing.value = false;
+          isSessionExpired.value = true;
+          profileError.value = result.message ?? 'Your session has expired. Please sign in again.';
+          hasLoadedProfile.value = false;
+          _lastFetchedUid = null;
+          break;
+      }
+
       if (kDebugMode) {
         debugPrint('==================== [USER CONTROLLER - FETCH RECORD RESPONSE] ====================');
-        debugPrint('Fetched User: ${fetchedUser.toJson()}');
+        debugPrint('Status: ${result.status} | Fetched User: ${user.value.toJson()}');
         debugPrint('===================================================================================');
       }
     } catch (e) {
@@ -74,44 +216,124 @@ class UserController extends GetxController {
         debugPrint('Error: $e');
         debugPrint('================================================================================');
       }
-      user(UserModel.empty());
+
+      final authUser = _currentAuthUser;
+      if (authUser != null && user.value.id != authUser.uid) {
+        user(UserRepository.buildFallbackUserFromAuth(authUser));
+      } else if (authUser == null) {
+        user(UserModel.empty());
+      }
+
+      if (e is UserFetchException && e.type == UserFetchErrorType.sessionExpired) {
+        isSessionExpired.value = true;
+      }
+      profileError.value = e.toString();
+    } finally {
+      profileLoading.value = false;
+      _activeFetchFuture = null;
+    }
+  }
+
+  Future<UserFetchResult> _fetchWithTransientRetry() async {
+    final override = _fetchUserDetailsOverride;
+    Future<UserFetchResult> execute() => override != null
+        ? override()
+        : userRepo.fetchUserDetailsWithStatus();
+
+    try {
+      return await execute();
+    } on UserFetchException catch (e) {
+      final shouldRetry = e.type == UserFetchErrorType.timeout ||
+          e.type == UserFetchErrorType.unavailable;
+      if (!shouldRetry) rethrow;
+
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      return await execute();
+    }
+  }
+
+  /// Retries loading the user profile after an error or missing-profile state.
+  Future<void> retryFetchUserRecord() => fetchUserRecord(forceRefresh: true);
+
+  /// Creates and saves a Firestore profile for an authenticated user missing one.
+  Future<void> createMissingUserProfile() async {
+    final authUser = _currentAuthUser;
+    if (authUser == null) {
+      isSessionExpired.value = true;
+      profileError.value = 'Your session has expired. Please sign in again.';
+      return;
+    }
+
+    try {
+      profileLoading.value = true;
+      profileError.value = null;
+
+      final isConnected = await NetworkManager.instance.isConnected();
+      if (!isConnected) {
+        profileError.value = 'No internet connection. Please reconnect and try again.';
+        return;
+      }
+
+      final defaultUser = UserRepository.buildFallbackUserFromAuth(authUser);
+      await userRepo.saveUserRecord(defaultUser);
+      user(defaultUser);
+      isProfileMissing.value = false;
+      hasLoadedProfile.value = true;
+      _lastFetchedUid = defaultUser.id;
+    } catch (e) {
+      profileError.value = e.toString();
     } finally {
       profileLoading.value = false;
     }
   }
 
+  /// Clears user-scoped reactive state (used on logout or account deletion).
+  void resetUserState() {
+    user(UserModel.empty());
+    profileLoading.value = false;
+    profileError.value = null;
+    isProfileMissing.value = false;
+    isSessionExpired.value = false;
+    hasLoadedProfile.value = false;
+    _lastFetchedUid = null;
+  }
+
   /// Creates and persists a Firestore user record after social or first-time sign-in.
   Future<void> saveUserRecord(UserCredential? userCredential) async {
     try {
-      await fetchUserRecord();
+      await fetchUserRecord(forceRefresh: true);
 
-      if (user.value.id.isEmpty) {
-        if (userCredential != null) {
-          final nameParts = UserModel.nameParts(
-            userCredential.user!.displayName ?? '',
-          );
-          final userName = UserModel.generateUsername(
-            userCredential.user!.displayName ?? '',
-          );
+      if (isProfileMissing.value || user.value.id.isEmpty) {
+        if (userCredential != null && userCredential.user != null) {
+          final authUser = userCredential.user!;
+          final nameParts = UserModel.nameParts(authUser.displayName ?? '');
+          final userName = UserModel.generateUsername(authUser.displayName ?? '');
 
-          final user = UserModel(
-            id: userCredential.user!.uid,
-            firstName: nameParts[0],
+          final newUser = UserModel(
+            id: authUser.uid,
+            firstName: nameParts.isNotEmpty && nameParts[0].isNotEmpty
+                ? nameParts[0]
+                : authDisplayNameFallback,
             lastName: nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '',
             username: userName,
-            email: userCredential.user!.email ?? '',
-            phoneNumber: userCredential.user!.phoneNumber ?? '',
-            profilePicture: userCredential.user!.photoURL ?? '',
+            email: authUser.email ?? '',
+            phoneNumber: authUser.phoneNumber ?? '',
+            profilePicture: authUser.photoURL ?? '',
           );
 
           if (kDebugMode) {
             debugPrint('==================== [USER CONTROLLER - SAVE RECORD REQUEST] ====================');
             debugPrint('Action: saveUserRecord from provider');
-            debugPrint('Payload: ${user.toJson()}');
+            debugPrint('Payload: ${newUser.toJson()}');
             debugPrint('=================================================================================');
           }
 
-          await userRepo.saveUserRecord(user);
+          await userRepo.saveUserRecord(newUser);
+          user(newUser);
+          isProfileMissing.value = false;
+          profileError.value = null;
+          hasLoadedProfile.value = true;
+          _lastFetchedUid = newUser.id;
 
           if (kDebugMode) {
             debugPrint('==================== [USER CONTROLLER - SAVE RECORD RESPONSE] ====================');
@@ -173,8 +395,9 @@ class UserController extends GetxController {
       if (provider == 'google.com') {
         await auth.signInWithGoogle();
         await auth.deleteAccount();
+        resetUserState();
         FullScreenLoader.stopLoading();
-        Get.offAll(() => const LoginScreen());
+        Get.offAllNamed(AppRoutes.login);
       } else {
         FullScreenLoader.stopLoading();
         verifyEmail.text = authUser.email ?? user.value.email;
@@ -212,8 +435,9 @@ class UserController extends GetxController {
       );
 
       await AuthenticationRepository.instance.deleteAccount();
+      resetUserState();
       FullScreenLoader.stopLoading();
-      Get.offAll(() => const LoginScreen());
+      Get.offAllNamed(AppRoutes.login);
     } catch (e) {
       FullScreenLoader.stopLoading();
       AppLoaders.warningSnackBar(

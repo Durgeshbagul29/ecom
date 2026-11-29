@@ -12,12 +12,20 @@ import 'package:get/get.dart';
 class VerifyEmailController extends GetxController {
   static VerifyEmailController get instance => Get.find();
 
+  Timer? _redirectTimer;
+
   /// Send Email whenever Verify Screen appears & Set Timer for auto redirect.
   @override
   void onInit() {
     sendEmailVerification();
     setTimerForAutoRedirect();
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    _redirectTimer?.cancel();
+    super.onClose();
   }
 
   /// Send Email Verification link
@@ -52,7 +60,8 @@ class VerifyEmailController extends GetxController {
 
   /// Timer to automatically redirect on Email Verification
   setTimerForAutoRedirect() {
-    Timer.periodic(const Duration(seconds: 1), (timer) async {
+    _redirectTimer?.cancel();
+    _redirectTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       await FirebaseAuth.instance.currentUser?.reload();
       final user = FirebaseAuth.instance.currentUser;
       if (user?.emailVerified ?? false) {

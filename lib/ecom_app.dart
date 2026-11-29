@@ -1,5 +1,7 @@
 import 'package:ecom/bindings/general_bindings.dart';
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
+import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/theme/theme.dart';
@@ -31,6 +33,12 @@ class EComApp extends StatelessWidget {
       },
       // when app running then load
       initialBinding: GeneralBindings(),
+      getPages: AppRoutes.pages,
+      onReady: () {
+        if (Get.isRegistered<AuthenticationRepository>()) {
+          AuthenticationRepository.instance.handleInitialRedirect();
+        }
+      },
       // Show loader or circular progress indicator meanwhile authentication repository is deciding to show relevant screen.
       home: Builder(
         builder: (context) {
