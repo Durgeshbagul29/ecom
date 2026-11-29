@@ -1,13 +1,14 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_cropper.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/profile_image_viewer.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -278,6 +279,19 @@ void main() {
     final lightScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(lightScaffold.backgroundColor, equals(AppColors.white));
 
+    final lightOverlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(AppSystemUiOverlay),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(lightOverlay.value.systemNavigationBarColor, equals(Colors.transparent));
+    expect(lightOverlay.value.systemNavigationBarContrastEnforced, isFalse);
+    expect(
+      lightOverlay.value.systemNavigationBarIconBrightness,
+      equals(Brightness.dark),
+    );
+
     final viewerBox = tester.getSize(find.byType(InteractiveViewer));
     final screenBox = tester.getSize(find.byType(Scaffold));
     expect(viewerBox, equals(screenBox));
@@ -297,6 +311,19 @@ void main() {
 
     final darkScaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(darkScaffold.backgroundColor, equals(AppColors.charcoalBlack));
+
+    final darkOverlay = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(AppSystemUiOverlay),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(darkOverlay.value.systemNavigationBarColor, equals(Colors.transparent));
+    expect(darkOverlay.value.systemNavigationBarContrastEnforced, isFalse);
+    expect(
+      darkOverlay.value.systemNavigationBarIconBrightness,
+      equals(Brightness.light),
+    );
   });
 
   testWidgets('ProfileImageCropper follows light and dark theme background',
@@ -314,6 +341,25 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       equals(AppColors.white),
     );
+    final lightCropOverlays =
+        tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(AppSystemUiOverlay),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(lightCropOverlays, isNotEmpty);
+    for (final overlay in lightCropOverlays) {
+      expect(
+        overlay.value.systemNavigationBarColor,
+        equals(Colors.transparent),
+      );
+      expect(overlay.value.systemNavigationBarContrastEnforced, isFalse);
+      expect(
+        overlay.value.systemNavigationBarIconBrightness,
+        equals(Brightness.dark),
+      );
+    }
 
     await tester.pumpWidget(
       MaterialApp(
@@ -327,5 +373,24 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       equals(AppColors.charcoalBlack),
     );
+    final darkCropOverlays =
+        tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(AppSystemUiOverlay),
+        matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(darkCropOverlays, isNotEmpty);
+    for (final overlay in darkCropOverlays) {
+      expect(
+        overlay.value.systemNavigationBarColor,
+        equals(Colors.transparent),
+      );
+      expect(overlay.value.systemNavigationBarContrastEnforced, isFalse);
+      expect(
+        overlay.value.systemNavigationBarIconBrightness,
+        equals(Brightness.light),
+      );
+    }
   });
 }

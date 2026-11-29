@@ -2,13 +2,13 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// WhatsApp-style fixed-square profile image cropper.
@@ -375,14 +375,14 @@ class _ProfileImageCropperState extends State<ProfileImageCropper> {
     final bgColor = isDark ? AppColors.charcoalBlack : AppColors.white;
     final fgColor = isDark ? AppColors.white : AppColors.textPrimary;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+    return AppSystemUiOverlay(
       child: Scaffold(
         backgroundColor: bgColor,
         appBar: AppBar(
           backgroundColor: bgColor,
           foregroundColor: fgColor,
           elevation: 0,
+          systemOverlayStyle: AppSystemUiOverlay.getOverlayStyle(isDark: isDark),
           leading: IconButton(
             onPressed: _isExporting ? null : () => Navigator.of(context).pop(),
             icon: Icon(Icons.close, color: fgColor),
@@ -407,9 +407,13 @@ class _ProfileImageCropperState extends State<ProfileImageCropper> {
         body: Column(
           children: [
             Expanded(
-              child: _buildCropWorkspace(
-                isDark: isDark,
-                fgColor: fgColor,
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: _buildCropWorkspace(
+                  isDark: isDark,
+                  fgColor: fgColor,
+                ),
               ),
             ),
             _buildBottomControls(

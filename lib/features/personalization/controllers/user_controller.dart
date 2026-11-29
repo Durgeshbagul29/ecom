@@ -10,6 +10,7 @@ import 'package:ecom/features/personalization/screens/profile/widgets/re_authent
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
+import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
 import 'package:ecom/utils/popups/full_screen_loader.dart';
 import 'package:ecom/utils/popups/loaders.dart';
@@ -312,8 +313,12 @@ class UserController extends GetxController {
   }
 
   Future<ImageSource?> _pickImageSource(BuildContext context) {
+    final isDark = AppHelperFunctions.isDarkMode(context);
+    final sheetBgColor = isDark ? AppColors.cardBlack : AppColors.light;
+
     return showModalBottomSheet<ImageSource>(
       context: context,
+      backgroundColor: sheetBgColor,
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
@@ -365,6 +370,8 @@ class UserController extends GetxController {
     required String label,
     required VoidCallback onTap,
   }) {
+    final isDark = AppHelperFunctions.isDarkMode(context);
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
@@ -378,7 +385,10 @@ class UserController extends GetxController {
               height: 56,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.grey),
+                color: isDark ? AppColors.surfaceBlack : AppColors.white,
+                border: Border.all(
+                  color: isDark ? AppColors.darkerGrey : AppColors.grey,
+                ),
               ),
               child: Icon(icon, color: AppColors.primary, size: AppSizes.iconMd),
             ),

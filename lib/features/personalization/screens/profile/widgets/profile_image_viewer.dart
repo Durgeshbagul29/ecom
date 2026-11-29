@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class ProfileImageViewer extends StatefulWidget {
   const ProfileImageViewer({
@@ -104,8 +104,7 @@ class _ProfileImageViewerState extends State<ProfileImageViewer> {
             width: double.infinity,
           );
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+    return AppSystemUiOverlay(
       child: Scaffold(
         backgroundColor: bgColor,
         body: Stack(
@@ -122,7 +121,9 @@ class _ProfileImageViewerState extends State<ProfileImageViewer> {
                   minScale: 1.0,
                   maxScale: 4.0,
                   child: SizedBox.expand(
-                    child: Center(child: imageWidget),
+                    child: SafeArea(
+                      child: Center(child: imageWidget),
+                    ),
                   ),
                 ),
               ),

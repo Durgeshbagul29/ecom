@@ -7,16 +7,16 @@ class AppBottomSheetTheme {
 
   static BottomSheetThemeData lightBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: AppColors.white,
-    modalBackgroundColor: AppColors.white,
+    backgroundColor: AppColors.light,
+    modalBackgroundColor: AppColors.light,
     constraints: const BoxConstraints(minWidth: double.infinity),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   );
 
   static BottomSheetThemeData darkBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: AppColors.black,
-    modalBackgroundColor: AppColors.black,
+    backgroundColor: AppColors.cardBlack,
+    modalBackgroundColor: AppColors.cardBlack,
     constraints: const BoxConstraints(minWidth: double.infinity),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   );
