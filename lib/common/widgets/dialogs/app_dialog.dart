@@ -2,6 +2,8 @@ import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
+import 'package:ecom/utils/theme/widgets/elevated_button_theme.dart';
+import 'package:ecom/utils/theme/widgets/outlined_button_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -287,6 +289,7 @@ class AppDialog extends StatelessWidget {
     );
   }
 
+  /// Resolves the default icon, accent color, confirm label, and cancel visibility for [type].
   ({IconData icon, Color color, String defaultConfirmText, bool defaultCancel})
       _resolveDefaults() {
     return switch (type) {
@@ -323,9 +326,12 @@ class AppDialog extends StatelessWidget {
     };
   }
 
+  /// Builds the themed dialog card with icon badge, copy, and action buttons.
   @override
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
+    final theme = Theme.of(context);
+    final dialogTheme = theme.dialogTheme;
     final defaults = _resolveDefaults();
     final resolvedIcon = icon ?? defaults.icon;
     final resolvedAccentColor = accentColor ?? defaults.color;
@@ -334,10 +340,21 @@ class AppDialog extends StatelessWidget {
     final hasCancel = showCancelButton ?? defaults.defaultCancel;
     final resolvedCancelText = cancelText ?? AppText.cancel;
 
-    final dialogBgColor = isDark ? AppColors.cardBlack : AppColors.white;
-    final messageColor = isDark
-        ? AppColors.lightGrey.withValues(alpha: 0.85)
-        : AppColors.textSecondary;
+    final dialogBgColor = dialogTheme.backgroundColor ??
+        (isDark ? AppColors.cardBlack : AppColors.white);
+    final baseElevatedStyle = theme.elevatedButtonTheme.style ??
+        (isDark
+            ? AppElevatedButtonTheme.darkElevatedButtonTheme.style
+            : AppElevatedButtonTheme.lightElevatedButtonTheme.style);
+    final confirmButtonStyle = baseElevatedStyle?.copyWith(
+      backgroundColor: WidgetStatePropertyAll(resolvedConfirmColor),
+      foregroundColor: const WidgetStatePropertyAll(AppColors.textWhite),
+      side: WidgetStatePropertyAll(BorderSide(color: resolvedConfirmColor)),
+    );
+    final cancelButtonStyle = theme.outlinedButtonTheme.style ??
+        (isDark
+            ? AppOutlinedButtonTheme.darkOutlinedButtonTheme.style
+            : AppOutlinedButtonTheme.lightOutlinedButtonTheme.style);
 
     final confirmButton = ElevatedButton(
       onPressed: () {
@@ -346,15 +363,7 @@ class AppDialog extends StatelessWidget {
         }
         onConfirm?.call();
       },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: resolvedConfirmColor,
-        foregroundColor: AppColors.white,
-        side: BorderSide(color: resolvedConfirmColor),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.md,
-          vertical: AppSizes.sm + 4,
-        ),
-      ),
+      style: confirmButtonStyle,
       child: Text(resolvedConfirmText),
     );
 
@@ -365,21 +374,17 @@ class AppDialog extends StatelessWidget {
         }
         onCancel?.call();
       },
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.md,
-          vertical: AppSizes.sm + 4,
-        ),
-      ),
+      style: cancelButtonStyle,
       child: Text(resolvedCancelText),
     );
 
     return Dialog(
       backgroundColor: dialogBgColor,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
-      ),
+      surfaceTintColor: dialogTheme.surfaceTintColor ?? Colors.transparent,
+      shape: dialogTheme.shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.cardRadiusLg),
+          ),
       insetPadding: const EdgeInsets.symmetric(horizontal: AppSizes.defaultSpace),
       child: Padding(
         padding: const EdgeInsets.all(AppSizes.defaultSpace),
@@ -387,32 +392,31 @@ class AppDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: AppSizes.imagePickerOptionSize,
-              height: AppSizes.imagePickerOptionSize,
+              width: AppSizes.imgSm,
+              height: AppSizes.imgSm,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: resolvedAccentColor.withValues(alpha: 0.12),
+                color: resolvedAccentColor.withValues(
+                  alpha: AppColors.darkContainer.a,
+                ),
               ),
               child: Icon(
                 resolvedIcon,
                 color: resolvedAccentColor,
-                size: AppSizes.iconLg,
+                size: AppSizes.iconMd,
               ),
             ),
             const SizedBox(height: AppSizes.spaceBtwItems),
             Text(
               title,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: theme.textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
             if (message.isNotEmpty) ...[
               const SizedBox(height: AppSizes.sm),
               Text(
                 message,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: messageColor),
+                style: theme.textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),
             ],
