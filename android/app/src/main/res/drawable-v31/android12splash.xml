@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Wraps the 144dp @drawable/splash with 72dp transparent padding on all sides (288dp total)
-     so Android 12+ SplashScreen renders the logo at the exact same 116dp visual height
-     and well within the 192dp circular safe zone without scaling or clipping. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/splash"
-    android:inset="72dp" />
