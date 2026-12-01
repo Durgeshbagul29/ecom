@@ -1,6 +1,6 @@
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
-import 'package:ecom/common/widgets/loaders/shimmer.dart';
+import 'package:ecom/common/widgets/shimmers/shimmer.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/features/personalization/screens/profile/widgets/chnage_name.dart';

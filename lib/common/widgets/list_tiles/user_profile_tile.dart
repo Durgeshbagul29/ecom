@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:ecom/common/widgets/loaders/shimmer.dart';
+import 'package:ecom/common/widgets/shimmers/shimmer.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/features/personalization/screens/profile/profile_screen.dart';
 import 'package:ecom/utils/constants/colors.dart';

@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:ecom/common/widgets/loaders/shimmer.dart';
+import 'package:ecom/common/widgets/shimmers/shimmer.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
@@ -41,17 +41,20 @@ class AppCircularImage extends StatelessWidget {
       child: ClipOval(
         child: Center(
           child: isNetworkingImage
-              ? CachedNetworkImage(
-                  fit: fit ?? BoxFit.cover,
-                  color: overlayColor,
-                  imageUrl: image,
-                  progressIndicatorBuilder: (_, __, ___) => AppShimmerEffect(
-                    width: width,
-                    height: height,
-                    shape: BoxShape.circle,
-                  ),
-                  errorWidget: (_, __, ___) => const Icon(Icons.error),
-                )
+              ? (image.isEmpty
+                    ? const Icon(Icons.image_not_supported_outlined)
+                    : CachedNetworkImage(
+                        fit: fit ?? BoxFit.cover,
+                        color: overlayColor,
+                        imageUrl: image,
+                        progressIndicatorBuilder: (_, __, ___) =>
+                            AppShimmerEffect(
+                              width: width,
+                              height: height,
+                              shape: BoxShape.circle,
+                            ),
+                        errorWidget: (_, __, ___) => const Icon(Icons.error),
+                      ))
               : Image(
                   fit: fit,
                   image: AssetImage(image),
