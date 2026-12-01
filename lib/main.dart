@@ -1,5 +1,5 @@
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

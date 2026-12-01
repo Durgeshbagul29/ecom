@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:ecom/common/widgets/screens/success_screen.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/popups/loaders.dart';

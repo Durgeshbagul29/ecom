@@ -1,4 +1,4 @@
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';

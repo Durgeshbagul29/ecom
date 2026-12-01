@@ -1,6 +1,6 @@
 import 'package:ecom/common/styles/padding.dart';
 import 'package:ecom/common/widgets/buttons/App_elevated_button.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/features/authentication/controllers/verify_email_controller.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/images.dart';

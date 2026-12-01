@@ -3,6 +3,8 @@ import 'package:ecom/data/repositories/user/user_repository.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/navigation_menu.dart';
 import 'package:ecom/routes/app_routes.dart';
+import 'package:ecom/utils/exceptions/firebase_exceptions.dart';
+import 'package:ecom/utils/exceptions/platform_exceptions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -115,25 +117,22 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('===========================================================================');
       }
-      switch (e.code) {
-        case 'user-not-found':
-          throw 'No account found with this email. Please sign up first.';
-        case 'wrong-password':
-          throw 'Incorrect password. Please try again.';
-        case 'invalid-email':
-          throw 'The email address is invalid. Please check and try again.';
-        case 'user-disabled':
-          throw 'This account has been disabled. Please contact support.';
-        default:
-          throw 'Login failed: ${e.message ?? 'Unknown error.'}';
+      throw AppFirebaseException(e.code).message;
+    } on FirebaseException catch (e) {
+      if (kDebugMode) {
+        debugPrint('==================== [AUTH REPO: LOGIN FIREBASE EXCEPTION] ====================');
+        debugPrint('Code: ${e.code}');
+        debugPrint('Message: ${e.message}');
+        debugPrint('===============================================================================');
       }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: LOGIN PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('===========================================================================');
       }
-      throw 'Platform error: ${e.message ?? 'Unexpected issue occurred.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid input format. Please check your data.';
     } catch (e) {
@@ -173,24 +172,22 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('==============================================================================');
       }
-      // Provide specific, user-friendly messages
-      switch (e.code) {
-        case 'email-already-in-use':
-          throw 'This email is already registered. Please log in instead.';
-        case 'invalid-email':
-          throw 'The email address is invalid. Please check and try again.';
-        case 'weak-password':
-          throw 'Your password is too weak. Please choose a stronger one.';
-        default:
-          throw 'Registration failed: ${e.message ?? 'Unknown error.'}';
+      throw AppFirebaseException(e.code).message;
+    } on FirebaseException catch (e) {
+      if (kDebugMode) {
+        debugPrint('==================== [AUTH REPO: REGISTER FIREBASE EXCEPTION] ====================');
+        debugPrint('Code: ${e.code}');
+        debugPrint('Message: ${e.message}');
+        debugPrint('==================================================================================');
       }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: REGISTER PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('==============================================================================');
       }
-      throw 'Platform error: ${e.message ?? 'Unexpected issue occurred.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid input format. Please check your data.';
     } catch (e) {
@@ -229,31 +226,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('========================================================================================');
       }
-      // Handle Firebase authentication specific errors
-      switch (e.code) {
-        case 'user-not-found':
-          throw 'No user found for this email.';
-        case 'invalid-email':
-          throw 'The provided email address is invalid. Please check and try again.';
-        case 'too-many-requests':
-          throw 'Too many requests. Please wait a moment and try again.';
-        default:
-          throw 'Authentication error: ${e.message ?? 'Unknown FirebaseAuth error occurred.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: EMAIL VERIFICATION FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('============================================================================================');
       }
-      throw 'Firebase error: ${e.message ?? 'An unexpected Firebase issue occurred.'}';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: EMAIL VERIFICATION PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('========================================================================================');
       }
-      throw 'Platform error: ${e.message ?? 'A platform-related issue occurred.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid input format. Please verify your data and try again.';
     } catch (e) {
@@ -290,31 +277,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('====================================================================================');
       }
-      // Handle Firebase authentication specific errors
-      switch (e.code) {
-        case 'user-not-found':
-          throw 'No user found for this email.';
-        case 'invalid-email':
-          throw 'The provided email address is invalid. Please check and try again.';
-        case 'too-many-requests':
-          throw 'Too many requests. Please wait a moment and try again.';
-        default:
-          throw 'Authentication error: ${e.message ?? 'Unknown FirebaseAuth error occurred.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: RESET PASSWORD FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('========================================================================================');
       }
-      throw 'Firebase error: ${e.message ?? 'An unexpected Firebase issue occurred.'}';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: RESET PASSWORD PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('====================================================================================');
       }
-      throw 'Platform error: ${e.message ?? 'A platform-related issue occurred.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid input format. Please verify your data and try again.';
     } catch (e) {
@@ -368,21 +345,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('====================================================================================');
       }
-      throw e.message ?? 'A Firebase authentication error occurred.';
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: GOOGLE SIGN-IN FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('========================================================================================');
       }
-      throw e.message ?? 'A Firebase error occurred.';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: GOOGLE SIGN-IN PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('====================================================================================');
       }
-      throw e.message ?? 'A platform-specific error occurred.';
+      throw AppPlatformException(e.code).message;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: GOOGLE SIGN-IN UNEXPECTED ERROR] ====================');
@@ -424,30 +401,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('============================================================================');
       }
-      switch (e.code) {
-        case 'user-not-found':
-          throw 'No user found for this email.';
-        case 'invalid-email':
-          throw 'The provided email address is invalid.';
-        case 'too-many-requests':
-          throw 'Too many requests. Please wait and try again.';
-        default:
-          throw 'Authentication error: ${e.message ?? 'Unknown FirebaseAuth error.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: LOGOUT FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('================================================================================');
       }
-      throw 'Firebase error: ${e.message ?? 'An unexpected Firebase issue occurred.'}';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: LOGOUT PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('============================================================================');
       }
-      throw 'Platform error: ${e.message ?? 'A platform-related issue occurred.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid input format. Please verify your data and try again.';
     } catch (e) {
@@ -488,32 +456,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('=====================================================================================');
       }
-      switch (e.code) {
-        case 'wrong-password':
-          throw 'Incorrect password. Please try again.';
-        case 'user-mismatch':
-          throw 'The credential does not match the current user.';
-        case 'user-not-found':
-          throw 'User not found.';
-        case 'invalid-credential':
-          throw 'Invalid credential provided. Please check your credentials.';
-        default:
-          throw e.message ?? 'Authentication error occurred.';
-      }
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: RE-AUTHENTICATE FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('=========================================================================================');
       }
-      throw e.message ?? 'A Firebase error occurred.';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: RE-AUTHENTICATE PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('=====================================================================================');
       }
-      throw e.message ?? 'A platform error occurred.';
+      throw AppPlatformException(e.code).message;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: RE-AUTHENTICATE UNEXPECTED ERROR] ====================');
@@ -565,26 +522,21 @@ class AuthenticationRepository extends GetxController {
         debugPrint('Message: ${e.message}');
         debugPrint('====================================================================================');
       }
-      switch (e.code) {
-        case 'requires-recent-login':
-          throw 'This operation is sensitive and requires recent authentication. Log in again before retrying this request.';
-        default:
-          throw e.message ?? 'Authentication error occurred.';
-      }
+      throw AppFirebaseException(e.code).message;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: DELETE ACCOUNT FIREBASE EXCEPTION] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('========================================================================================');
       }
-      throw e.message ?? 'A Firebase error occurred.';
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: DELETE ACCOUNT PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('====================================================================================');
       }
-      throw e.message ?? 'A platform error occurred.';
+      throw AppPlatformException(e.code).message;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [AUTH REPO: DELETE ACCOUNT UNEXPECTED ERROR] ====================');

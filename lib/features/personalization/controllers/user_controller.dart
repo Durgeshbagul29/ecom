@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:ecom/common/widgets/dialogs/app_dialog.dart';
 import 'package:ecom/common/widgets/image_source_picker/image_source_picker_sheet.dart';
 import 'package:ecom/common/widgets/profile_image_cropper/profile_image_cropper.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
 import 'package:ecom/data/services/cloudinary_service.dart';
 import 'package:ecom/features/personalization/models/user_model.dart';
@@ -13,6 +13,8 @@ import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:ecom/utils/constants/images.dart';
+import 'package:ecom/utils/exceptions/firebase_exceptions.dart';
+import 'package:ecom/utils/exceptions/platform_exceptions.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
 import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/full_screen_loader.dart';
@@ -458,7 +460,7 @@ class UserController extends GetxController {
         folder: folder,
       );
     } on PlatformException catch (e) {
-      throw e.message ?? 'Platform error occurred (${e.code}).';
+      throw AppPlatformException(e.code).message;
     } catch (e) {
       if (e is String) rethrow;
       throw AppText.genericErrorMessage;
@@ -616,6 +618,16 @@ class UserController extends GetxController {
       AppLoaders.successSnackBar(
         title: AppText.profileImageUpdatedTitle,
         message: AppText.profileImageUpdatedMessage,
+      );
+    } on FirebaseException catch (e) {
+      AppLoaders.errorSnackBar(
+        title: AppText.ohSnap,
+        message: AppFirebaseException(e.code).message,
+      );
+    } on PlatformException catch (e) {
+      AppLoaders.errorSnackBar(
+        title: AppText.ohSnap,
+        message: AppPlatformException(e.code).message,
       );
     } catch (e) {
       AppLoaders.errorSnackBar(

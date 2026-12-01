@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/features/personalization/models/user_model.dart';
+import 'package:ecom/utils/exceptions/firebase_exceptions.dart';
+import 'package:ecom/utils/exceptions/platform_exceptions.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -129,25 +131,14 @@ class UserRepository extends GetxController {
         debugPrint('Code: ${e.code} | Message: ${e.message}');
         debugPrint('===============================================================================');
       }
-      // Handle specific Firebase Firestore errors
-      switch (e.code) {
-        case 'permission-denied':
-          throw 'You do not have permission to save this data.';
-        case 'unauthenticated':
-          throw 'Your session has expired. Please log in again.';
-        case 'unavailable':
-        case 'deadline-exceeded':
-          throw 'Firestore service is temporarily unavailable. Please try again later.';
-        default:
-          throw 'Failed to save user data: ${e.message ?? 'Unknown Firebase error.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [USER REPO: SAVE USER PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('================================================================================');
       }
-      throw 'Platform error occurred: ${e.message ?? 'Unknown platform issue.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid data format. Please check your input and try again.';
     } catch (e) {
@@ -306,7 +297,7 @@ class UserRepository extends GetxController {
         default:
           throw UserFetchException(
             type: UserFetchErrorType.unknown,
-            message: 'Failed to fetch user data: ${e.message ?? 'Unknown Firebase error.'}',
+            message: AppFirebaseException(e.code).message,
           );
       }
     } on PlatformException catch (e) {
@@ -317,7 +308,7 @@ class UserRepository extends GetxController {
       }
       throw UserFetchException(
         type: UserFetchErrorType.unknown,
-        message: 'Platform error occurred: ${e.message ?? 'Unknown platform issue.'}',
+        message: AppPlatformException(e.code).message,
       );
     } on FormatException {
       throw const UserFetchException(
@@ -373,22 +364,14 @@ class UserRepository extends GetxController {
         debugPrint('Code: ${e.code} | Message: ${e.message}');
         debugPrint('=================================================================================');
       }
-      // Handle specific Firebase Firestore errors
-      switch (e.code) {
-        case 'permission-denied':
-          throw 'You do not have permission to update this data.';
-        case 'unavailable':
-          throw 'Firestore service is temporarily unavailable. Please try again later.';
-        default:
-          throw 'Failed to update user data: ${e.message ?? 'Unknown Firebase error.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [USER REPO: UPDATE USER PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('=================================================================================');
       }
-      throw 'Platform error occurred: ${e.message ?? 'Unknown platform issue.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid data format. Please check your input and try again.';
     } catch (e) {
@@ -427,22 +410,14 @@ class UserRepository extends GetxController {
         debugPrint('Code: ${e.code} | Message: ${e.message}');
         debugPrint('==================================================================================');
       }
-      // Handle specific Firebase Firestore errors
-      switch (e.code) {
-        case 'permission-denied':
-          throw 'You do not have permission to update this data.';
-        case 'unavailable':
-          throw 'Firestore service is temporarily unavailable. Please try again later.';
-        default:
-          throw 'Failed to update user data: ${e.message ?? 'Unknown Firebase error.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [USER REPO: UPDATE FIELD PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('==================================================================================');
       }
-      throw 'Platform error occurred: ${e.message ?? 'Unknown platform issue.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid data format. Please check your input and try again.';
     } catch (e) {
@@ -477,22 +452,14 @@ class UserRepository extends GetxController {
         debugPrint('Code: ${e.code} | Message: ${e.message}');
         debugPrint('=================================================================================');
       }
-      // Handle specific Firebase Firestore errors
-      switch (e.code) {
-        case 'permission-denied':
-          throw 'You do not have permission to delete this data.';
-        case 'unavailable':
-          throw 'Firestore service is temporarily unavailable. Please try again later.';
-        default:
-          throw 'Failed to delete user data: ${e.message ?? 'Unknown Firebase error.'}';
-      }
+      throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
         debugPrint('==================== [USER REPO: REMOVE USER PLATFORM ERROR] ====================');
         debugPrint('Error: ${e.message}');
         debugPrint('=================================================================================');
       }
-      throw 'Platform error occurred: ${e.message ?? 'Unknown platform issue.'}';
+      throw AppPlatformException(e.code).message;
     } on FormatException {
       throw 'Invalid data format. Please check your input and try again.';
     } catch (e) {

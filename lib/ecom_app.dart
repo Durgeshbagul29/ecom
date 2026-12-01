@@ -1,6 +1,6 @@
 import 'package:ecom/bindings/general_bindings.dart';
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
-import 'package:ecom/data/repositories/AuthenticationRepository/authentication_repository.dart';
+import 'package:ecom/data/repositories/authentication/authentication_repository.dart';
 import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
