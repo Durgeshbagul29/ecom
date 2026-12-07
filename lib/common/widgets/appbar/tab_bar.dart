@@ -1,4 +1,5 @@
 import 'package:ecom/utils/constants/colors.dart';
+import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/device/device_utility.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
       child: TabBar(
         tabs: tabs,
         isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.sm),
         indicatorColor: AppColors.primary,
         unselectedLabelColor: AppColors.darkGrey,
         labelColor: isDark ? AppColors.white : AppColors.primary,
