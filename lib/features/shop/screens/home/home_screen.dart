@@ -56,9 +56,9 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   /// Home Banners Slider
                   const BannerSlider(
-                    cHeight: 170,
+                    cHeight: AppSizes.bannerHeight,
                     autoPlay: true,
-                    autoPlaySec: 4,
+                    autoPlaySec: AppSizes.bannerAutoPlayIntervalSec,
                   ),
                   const SizedBox(height: AppSizes.spaceBtwSections),
 

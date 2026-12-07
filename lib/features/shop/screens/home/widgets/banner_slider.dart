@@ -4,6 +4,7 @@ import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/shimmers/shimmer.dart';
 import 'package:ecom/features/shop/controllers/banner_controller.dart';
 import 'package:ecom/routes/app_routes.dart';
+import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ class BannerSlider extends StatelessWidget {
         return SizedBox(
           width: cWidth ?? double.infinity,
           height: cHeight,
-          child: const Center(child: Text('No Banners Found!')),
+          child: const Center(child: Text(AppText.noBannersFound)),
         );
       }
 
@@ -51,11 +52,15 @@ class BannerSlider extends StatelessWidget {
             width: cWidth ?? double.infinity,
             child: CarouselSlider(
               options: CarouselOptions(
-                viewportFraction: 1,
+                viewportFraction: AppSizes.bannerViewportFraction,
                 height: cHeight,
                 autoPlay: autoPlay && controller.banners.length > 1,
-                autoPlayInterval: Duration(seconds: autoPlaySec ?? 3),
-                autoPlayAnimationDuration: const Duration(milliseconds: 800),
+                autoPlayInterval: Duration(
+                  seconds: autoPlaySec ?? AppSizes.bannerAutoPlayIntervalSec,
+                ),
+                autoPlayAnimationDuration: const Duration(
+                  milliseconds: AppSizes.bannerAnimationDurationMs,
+                ),
                 autoPlayCurve: Curves.easeInOut,
                 onPageChanged: (index, _) => controller.updatePageIndicator(index),
               ),
@@ -87,9 +92,11 @@ class BannerSlider extends StatelessWidget {
             children: [
               for (int i = 0; i < controller.banners.length; i++)
                 CircularContainer(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.only(right: 6),
+                  width: AppSizes.bannerDotSize,
+                  height: AppSizes.bannerDotSize,
+                  margin: const EdgeInsets.only(
+                    right: AppSizes.bannerDotSpacing,
+                  ),
                   backgroundColor: controller.carouselCurrentIndex.value == i
                       ? AppColors.primary
                       : Colors.transparent,

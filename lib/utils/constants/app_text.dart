@@ -64,6 +64,7 @@ class AppText {
   static const String homeAppBarSubTitle = 'Durgesh Bagul';
   static const String searchBarTitle = 'Search in ECom';
   static const String popularCategories = 'Popular Categories';
+  static const String noBannersFound = 'No Banners Found!';
 
   // Profile & Account
   static const String profilePhoto = 'Profile Photo';

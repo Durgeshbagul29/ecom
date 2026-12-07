@@ -79,6 +79,14 @@ class AppSizes{
   // Image Carousel Height
   static const double imageCarouselHeight = 200.0;
 
+  // Banner Slider
+  static const double bannerHeight = 170.0;
+  static const double bannerDotSize = 8.0;
+  static const double bannerDotSpacing = 6.0;
+  static const double bannerViewportFraction = 1.0;
+  static const int bannerAutoPlayIntervalSec = 4;
+  static const int bannerAnimationDurationMs = 800;
+
   // Header Sizes
   static const double homePrimaryHeaderHeight = 320.0; // 320
   static const double storePrimaryHeaderHeight = 170.0; // 170
