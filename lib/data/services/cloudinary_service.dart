@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:ecom/utils/constants/cloudinary_constants.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
@@ -118,6 +119,59 @@ class CloudinaryService {
       uploadPreset: uploadPreset,
     );
     return result.secureUrl;
+  }
+
+  /// Uploads a bundled Flutter asset (e.g. `assets/products/shoe-1.jpg`) to
+  /// Cloudinary and returns its `secure_url`.
+  static Future<String> uploadAssetImage(
+    String assetPath, {
+    String? folder,
+    String? uploadPreset,
+  }) async {
+    try {
+      final byteData = await rootBundle.load(assetPath);
+      final bytes = byteData.buffer.asUint8List();
+      final fileName = assetPath.split('/').last;
+
+      final uri = Uri.parse(CloudinaryConstants.uploadUrl);
+      final request = http.MultipartRequest('POST', uri);
+
+      request.fields['upload_preset'] =
+          uploadPreset ?? CloudinaryConstants.uploadPreset;
+
+      if (folder != null && folder.isNotEmpty) {
+        request.fields['folder'] = folder;
+      }
+
+      request.files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: fileName),
+      );
+      _logUploadRequest(uri, request, fileName);
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final secureUrl = data['secure_url'] as String?;
+        if (secureUrl == null || secureUrl.isEmpty) {
+          throw 'Cloudinary returned success but no secure_url for $assetPath.';
+        }
+        return secureUrl;
+      } else {
+        final errorBody = jsonDecode(response.body) as Map<String, dynamic>?;
+        final errorMsg = errorBody?['error']?['message'] as String? ??
+            'Upload failed (HTTP ${response.statusCode}) for $assetPath.';
+        throw errorMsg;
+      }
+    } on SocketException {
+      throw 'No internet connection. Please check your network and try again.';
+    } on http.ClientException catch (e) {
+      throw 'Network error: ${e.message}';
+    } catch (e) {
+      if (e is String) rethrow;
+      throw 'Failed to upload asset $assetPath: $e';
+    }
   }
 
   static Future<CloudinaryUploadResult> uploadImageWithDetails(

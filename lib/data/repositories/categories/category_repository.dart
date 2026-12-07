@@ -62,4 +62,20 @@ class CategoryRepository extends GetxController {
   /// Get all categories
 
   /// Upload Categories to the Cloud Firebase
+  Future<void> uploadDummyData(List<CategoryModel> categories) async {
+    try {
+      final batch = _db.batch();
+      for (final category in categories) {
+        final docRef = _db.collection('Categories').doc(category.id);
+        batch.set(docRef, category.toJson());
+      }
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      throw AppPlatformException(e.code).message;
+    } catch (e) {
+      throw 'Something went wrong. Please try again.';
+    }
+  }
 }
