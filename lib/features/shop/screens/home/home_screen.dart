@@ -9,7 +9,6 @@ import 'package:ecom/features/shop/screens/home/widgets/home_categories.dart';
 import 'package:ecom/features/shop/screens/home/widgets/app_search_bar.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/colors.dart';
-import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -57,11 +56,10 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   /// Home Banners Slider
                   const BannerSlider(
-                      banners: [
-                        AppImages.homeBanner1, AppImages.homeBanner2,
-                        AppImages.homeBanner3, AppImages.homeBanner4,
-                        AppImages.homeBanner5, AppImages.homeBanner6,
-                      ], cHeight: 170, autoPlay: true, autoPlaySec: 4),
+                    cHeight: 170,
+                    autoPlay: true,
+                    autoPlaySec: 4,
+                  ),
                   const SizedBox(height: AppSizes.spaceBtwSections),
 
                   /// Popular Products Heading

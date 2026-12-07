@@ -5,6 +5,8 @@ import 'package:ecom/features/authentication/screens/signup/signup_screen.dart';
 import 'package:ecom/features/authentication/screens/signup/verify_email_screen.dart';
 import 'package:ecom/features/personalization/screens/account/account_screen.dart';
 import 'package:ecom/features/personalization/screens/profile/profile_screen.dart';
+import 'package:ecom/features/shop/screens/all_products/all_products.dart';
+import 'package:ecom/features/shop/screens/cart/cart_screen.dart';
 import 'package:ecom/features/shop/screens/home/home_screen.dart';
 import 'package:ecom/features/shop/screens/store/store_screen.dart';
 import 'package:ecom/features/shop/screens/wishlist/wishlist_screen.dart';
@@ -19,6 +21,8 @@ class AppRoutes {
   static const String navigationMenu = '/NavigationMenu';
   static const String home = '/HomeScreen';
   static const String store = '/StoreScreen';
+  static const String allProducts = '/AllProductsScreen';
+  static const String cart = '/CartScreen';
   static const String wishlist = '/WishlistScreen';
   static const String account = '/AccountScreen';
   static const String profile = '/ProfileScreen';
@@ -45,6 +49,16 @@ class AppRoutes {
     GetPage<dynamic>(
       name: store,
       page: () => const StoreScreen(),
+      opaque: true,
+    ),
+    GetPage<dynamic>(
+      name: allProducts,
+      page: () => const AllProductsScreen(),
+      opaque: true,
+    ),
+    GetPage<dynamic>(
+      name: cart,
+      page: () => const CartScreen(),
       opaque: true,
     ),
     GetPage<dynamic>(
@@ -91,4 +105,26 @@ class AppRoutes {
       transitionDuration: const Duration(milliseconds: 200),
     ),
   ];
+
+  static const Map<String, String> _routeAliases = <String, String>{
+    '/home': home,
+    '/store': store,
+    '/all-products': allProducts,
+    '/cart': cart,
+    '/wishlist': wishlist,
+    '/account': account,
+    '/profile': profile,
+  };
+
+  /// Navigates to [targetScreen] if it matches a registered route or alias.
+  static void openTargetScreen(String targetScreen) {
+    final trimmed = targetScreen.trim();
+    if (trimmed.isEmpty) return;
+
+    final resolved = _routeAliases[trimmed.toLowerCase()] ?? trimmed;
+    final isRegistered = pages.any((page) => page.name == resolved);
+    if (!isRegistered) return;
+
+    Get.toNamed(resolved);
+  }
 }
