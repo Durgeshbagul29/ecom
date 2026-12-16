@@ -72,10 +72,10 @@ class ProductDetailsScreen extends StatelessWidget {
                   ProductMetaData(product: product),
 
                   /// Attributes
-                  if (product.productType == ProductType.variable.toString()) ...[
+                  if (product.productType == ProductType.variable.name ||
+                      product.productType == ProductType.variable.toString())
                     const ProductAttributes(),
-                    const SizedBox(height: AppSizes.spaceBtwSections),
-                  ],
+                  const SizedBox(height: AppSizes.spaceBtwItems),
 
                   /// Checkout Button
                   SizedBox(

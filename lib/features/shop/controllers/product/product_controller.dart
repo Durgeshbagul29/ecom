@@ -73,16 +73,22 @@ class ProductController extends GetxController {
     }
   }
 
+  /// Returns true when the product is a single (non-variable) product.
+  bool isSingleProduct(ProductModel product) {
+    return product.productType == ProductType.single.name ||
+        product.productType == ProductType.single.toString();
+  }
+
   /// Get the product price or price range for variations.
   String getProductPrice(ProductModel product) {
     double smallestPrice = double.infinity;
     double largestPrice = 0.0;
 
     // If no variations exist, return the simple price or sale price
-    if (product.productType == ProductType.single.toString() ||
+    if (isSingleProduct(product) ||
         product.productVariations == null ||
         product.productVariations!.isEmpty) {
-      return _formatPriceValue(
+      return formatPrice(
         product.salePrice > 0 ? product.salePrice : product.price,
       );
     } else {
@@ -104,15 +110,16 @@ class ProductController extends GetxController {
 
       // If smallest and largest prices are the same, return a single price
       if (smallestPrice.isEqual(largestPrice)) {
-        return _formatPriceValue(largestPrice);
+        return formatPrice(largestPrice);
       } else {
         // Otherwise, return a price range
-        return '${_formatPriceValue(smallestPrice)} - ₹${_formatPriceValue(largestPrice)}';
+        return '${formatPrice(smallestPrice)} - ₹${formatPrice(largestPrice)}';
       }
     }
   }
 
-  String _formatPriceValue(double value) {
+  /// Formats a numeric price without trailing `.00` for whole numbers.
+  String formatPrice(double value) {
     return value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
   }
 

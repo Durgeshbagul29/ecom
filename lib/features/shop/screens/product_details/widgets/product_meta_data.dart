@@ -31,10 +31,14 @@ class ProductMetaData extends StatelessWidget {
     final brandImage = product.brand?.image ?? '';
     final isBrandNetworkImage = brandImage.startsWith('http');
 
+    final hasSingleDiscount = controller.isSingleProduct(product) &&
+        product.salePrice > 0 &&
+        product.salePrice < product.price;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// Price, Title, Stock and Brand
+        /// Price & Sale Price
         Row(
           children: [
             // ----- Sale Tag -----
@@ -56,20 +60,21 @@ class ProductMetaData extends StatelessWidget {
               const SizedBox(width: AppSizes.spaceBtwItems),
             ],
 
-            // ----- Price -----
-            if (product.productType == ProductType.single.toString() &&
-                product.salePrice > 0) ...[
+            // ----- Original Price (Strikethrough) -----
+            if (hasSingleDiscount) ...[
               ProductPriceText(
-                price: product.price % 1 == 0
-                    ? product.price.toStringAsFixed(0)
-                    : product.price.toStringAsFixed(2),
+                price: controller.formatPrice(product.price),
                 lineThrough: true,
               ),
               const SizedBox(width: AppSizes.spaceBtwItems),
             ],
-            ProductPriceText(
-              price: controller.getProductPrice(product),
-              isLarge: true,
+
+            // ----- Active / Sale Price -----
+            Flexible(
+              child: ProductPriceText(
+                price: controller.getProductPrice(product),
+                isLarge: true,
+              ),
             ),
           ],
         ),
