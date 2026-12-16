@@ -2,6 +2,7 @@ import 'package:ecom/common/custom_shapes/containers/app_header_container.dart';
 import 'package:ecom/common/widgets/layouts/grid_layout.dart';
 import 'package:ecom/common/widgets/products_cart/vertical_product_card.dart';
 import 'package:ecom/common/widgets/shimmers/vertical_product_shimmer.dart';
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/shop/controllers/product_controller.dart';
 import 'package:ecom/features/shop/screens/all_products/all_products.dart';
@@ -22,16 +23,39 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(ProductController());
     
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
+    return AppSystemUiOverlay(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      child: Scaffold(
+        body: Column(
           children: [
-            /// Header
-            AppHeaderContainer(
-              child: Column(children: [
-                /// App Bar
-                HomeAppBar(),
-                const SizedBox(height: AppSizes.spaceBtwSections),
+            /// Top Safe Area with Primary Color (stays pinned on scroll)
+            Container(
+              width: double.infinity,
+              color: AppColors.primary,
+              child: const SafeArea(
+                bottom: false,
+                left: false,
+                right: false,
+                child: SizedBox.shrink(),
+              ),
+            ),
+
+            /// Scrollable Home Content
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      /// Header
+                      AppHeaderContainer(
+                        child: Column(children: [
+                          /// App Bar
+                          const HomeAppBar(),
+                          const SizedBox(height: AppSizes.spaceBtwSections),
 
                 /// Search Bar
                 AppSearchBar(text: AppText.searchBarTitle ,icon: Icons.search),
@@ -98,6 +122,11 @@ class HomeScreen extends StatelessWidget {
                 ],
               )
             )
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

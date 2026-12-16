@@ -9,6 +9,7 @@ class AppSystemUiOverlay extends StatelessWidget {
     required this.child,
     this.statusBarColor,
     this.statusBarIconBrightness,
+    this.statusBarBrightness,
     this.navigationBarColor,
     this.navigationBarIconBrightness,
     this.navigationBarDividerColor,
@@ -17,6 +18,7 @@ class AppSystemUiOverlay extends StatelessWidget {
   final Widget child;
   final Color? statusBarColor;
   final Brightness? statusBarIconBrightness;
+  final Brightness? statusBarBrightness;
   final Color? navigationBarColor;
   final Brightness? navigationBarIconBrightness;
   final Color? navigationBarDividerColor;
@@ -26,6 +28,7 @@ class AppSystemUiOverlay extends StatelessWidget {
     required bool isDark,
     Color? statusBarColor,
     Brightness? statusBarIconBrightness,
+    Brightness? statusBarBrightness,
     Color? navigationBarColor,
     Brightness? navigationBarIconBrightness,
     Color? navigationBarDividerColor,
@@ -34,7 +37,8 @@ class AppSystemUiOverlay extends StatelessWidget {
       statusBarColor: statusBarColor ?? Colors.transparent,
       statusBarIconBrightness:
           statusBarIconBrightness ?? (isDark ? Brightness.light : Brightness.dark),
-      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      statusBarBrightness:
+          statusBarBrightness ?? (isDark ? Brightness.dark : Brightness.light),
       systemStatusBarContrastEnforced: false,
       systemNavigationBarColor: navigationBarColor ?? Colors.transparent,
       systemNavigationBarIconBrightness:
@@ -54,6 +58,7 @@ class AppSystemUiOverlay extends StatelessWidget {
         isDark: isDark,
         statusBarColor: statusBarColor,
         statusBarIconBrightness: statusBarIconBrightness,
+        statusBarBrightness: statusBarBrightness,
         navigationBarColor: navigationBarColor,
         navigationBarIconBrightness: navigationBarIconBrightness,
         navigationBarDividerColor: navigationBarDividerColor,

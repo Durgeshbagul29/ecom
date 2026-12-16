@@ -1,10 +1,12 @@
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/loaders/circular_loader.dart';
 import 'package:ecom/common/widgets/products_cart/cart_menu_icon.dart';
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
 import 'package:ecom/utils/constants/app_text.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
+import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,8 +16,14 @@ class HomeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = UserController.instance;
+    final isDark = AppHelperFunctions.isDarkMode(context);
 
     return CustomAppBar(
+      systemOverlayStyle: AppSystemUiOverlay.getOverlayStyle(
+        isDark: isDark,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
