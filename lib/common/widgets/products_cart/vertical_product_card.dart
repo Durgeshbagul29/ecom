@@ -5,6 +5,7 @@ import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
+import 'package:ecom/features/shop/controllers/product_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/features/shop/screens/product_details/product_details_screen.dart';
 import 'package:ecom/utils/constants/colors.dart';
@@ -20,32 +21,22 @@ class VerticalProductCard extends StatelessWidget {
 
   final ProductModel? product;
 
-  String? _calculateSalePercentage() {
-    final p = product;
-    if (p == null) return '25';
-    if (p.salePrice <= 0 || p.price <= 0 || p.salePrice >= p.price) return null;
-    final percentage = ((p.price - p.salePrice) / p.price) * 100;
-    return percentage.round().toString();
-  }
-
-  String _formatPrice() {
-    final p = product;
-    if (p == null) return '100';
-    final effectivePrice = p.salePrice > 0 ? p.salePrice : p.price;
-    return effectivePrice % 1 == 0
-        ? effectivePrice.toStringAsFixed(0)
-        : effectivePrice.toStringAsFixed(2);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final controller = Get.isRegistered<ProductController>()
+        ? ProductController.instance
+        : Get.put(ProductController());
+    final salePercentage = product != null
+        ? controller.calculateSalePercentage(product!.price, product!.salePrice)
+        : '0';
+    final priceText =
+        product != null ? controller.getProductPrice(product!) : '100';
     // Dark Mode Variable
     final isDark = AppHelperFunctions.isDarkMode(context);
-    final salePercentage = _calculateSalePercentage();
     final imageUrl =
         (product != null && product!.thumbnail.isNotEmpty)
             ? product!.thumbnail
-            : AppImages.belt;
+            : AppImages.noProductImage;
     final isNetworkImage = imageUrl.startsWith('http');
 
     /// Product Container with side padding, color, edges, radius and shadow
@@ -146,7 +137,7 @@ class VerticalProductCard extends StatelessWidget {
                 // Product Price
                 Padding(
                   padding: const EdgeInsets.only(left: AppSizes.sm),
-                  child: ProductPriceText(price: _formatPrice()),
+                  child: ProductPriceText(price: priceText),
                 ),
 
                 Container(

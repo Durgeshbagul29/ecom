@@ -52,6 +52,7 @@ class AppImages{
   static const String brandWhite = 'assets/logo/brand_white.png';
 
   // Product Images
+  static const String noProductImage = 'assets/images/no_products.png';
   static const String belt = 'assets/products/belt.jpg';
   static const String shirt = 'assets/products/2.jpg';
   static const String shirt2 = 'assets/products/3.jpg';

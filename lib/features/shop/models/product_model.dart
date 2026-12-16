@@ -119,3 +119,7 @@ class ProductModel {
     );
   }
 }
+
+
+/// Map JSON-Oriented document to Model using fromJson() static method
+

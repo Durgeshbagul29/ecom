@@ -1,5 +1,6 @@
 import 'package:ecom/data/repositories/product/product_repository.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/utils/constants/enums.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -70,5 +71,62 @@ class ProductController extends GetxController {
         );
       }
     }
+  }
+
+  /// Get the product price or price range for variations.
+  String getProductPrice(ProductModel product) {
+    double smallestPrice = double.infinity;
+    double largestPrice = 0.0;
+
+    // If no variations exist, return the simple price or sale price
+    if (product.productType == ProductType.single.toString() ||
+        product.productVariations == null ||
+        product.productVariations!.isEmpty) {
+      return _formatPriceValue(
+        product.salePrice > 0 ? product.salePrice : product.price,
+      );
+    } else {
+      // Calculate the smallest and largest prices among variations
+      for (var variation in product.productVariations!) {
+        // Determine the price to consider (sale price if available, otherwise regular price)
+        double priceToConsider =
+            variation.salePrice > 0.0 ? variation.salePrice : variation.price;
+
+        // Update smallest and largest prices
+        if (priceToConsider < smallestPrice) {
+          smallestPrice = priceToConsider;
+        }
+
+        if (priceToConsider > largestPrice) {
+          largestPrice = priceToConsider;
+        }
+      }
+
+      // If smallest and largest prices are the same, return a single price
+      if (smallestPrice.isEqual(largestPrice)) {
+        return _formatPriceValue(largestPrice);
+      } else {
+        // Otherwise, return a price range
+        return '${_formatPriceValue(smallestPrice)} - ₹${_formatPriceValue(largestPrice)}';
+      }
+    }
+  }
+
+  String _formatPriceValue(double value) {
+    return value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
+  }
+
+  /// -- Calculate Discount Percentage
+  String? calculateSalePercentage(double originalPrice, double? salePrice) {
+    if (salePrice == null || salePrice <= 0.0) return null;
+    if (originalPrice <= 0 || salePrice >= originalPrice) return null;
+
+    double percentage = ((originalPrice - salePrice) / originalPrice) * 100;
+    return percentage.toStringAsFixed(0);
+  }
+
+  /// -- Check Product Stock Status
+  String getProductStockStatus(int stock) {
+    return stock > 0 ? 'In Stock' : 'Out of Stock';
   }
 }
