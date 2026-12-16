@@ -1,7 +1,9 @@
 import 'package:ecom/common/custom_shapes/containers/app_header_container.dart';
 import 'package:ecom/common/widgets/layouts/grid_layout.dart';
 import 'package:ecom/common/widgets/products_cart/vertical_product_card.dart';
+import 'package:ecom/common/widgets/shimmers/vertical_product_shimmer.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
+import 'package:ecom/features/shop/controllers/product_controller.dart';
 import 'package:ecom/features/shop/screens/all_products/all_products.dart';
 import 'package:ecom/features/shop/screens/home/widgets/banner_slider.dart';
 import 'package:ecom/features/shop/screens/home/widgets/home_appbar.dart';
@@ -18,6 +20,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(ProductController());
+    
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -67,7 +71,29 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: AppSizes.spaceBtwItems),
 
                   /// Home Popular Products with Grid Layout
-                  AppGridlayout(itemCount: 4, itemBuilder: (_, index) => const VerticalProductCard()),
+                  
+                  Obx(() {
+                    if (controller.isLoading.value) {
+                      return const AppVerticalProductShimmer();
+                    }
+
+                    if (controller.featuredProducts.isEmpty) {
+                      return Center(
+                        child: Text(
+                          'No Data Found!',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      );
+                    }
+
+                    return AppGridlayout(
+                      itemCount: controller.featuredProducts.length,
+                      itemBuilder: (_, index) => VerticalProductCard(
+                        product: controller.featuredProducts[index],
+                      ),
+                    );
+                  }),
+                  
                   const SizedBox(height: AppSizes.spaceBtwSections),
                 ],
               )
