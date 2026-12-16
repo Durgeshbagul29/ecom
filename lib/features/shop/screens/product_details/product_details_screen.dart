@@ -1,3 +1,4 @@
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/features/shop/screens/product_details/widgets/bottom_add_to_cart_widget.dart';
@@ -6,8 +7,10 @@ import 'package:ecom/features/shop/screens/product_details/widgets/product_detai
 import 'package:ecom/features/shop/screens/product_details/widgets/product_meta_data.dart';
 import 'package:ecom/features/shop/screens/product_details/widgets/product_rating_share.dart';
 import 'package:ecom/features/shop/screens/product_reviews/product_reviews_screen.dart';
+import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/enums.dart';
 import 'package:ecom/utils/constants/sizes.dart';
+import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -20,13 +23,38 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: const BottomAddToCart(),
-      body: SingleChildScrollView(
-        child: Column(
+    final isDark = AppHelperFunctions.isDarkMode(context);
+
+    return AppSystemUiOverlay(
+      child: Scaffold(
+        bottomNavigationBar: const BottomAddToCart(),
+        body: Column(
           children: [
-            /// Product Image
-            ProductImageSlider(product: product),
+            /// Top Safe Area matching ProductImageSlider background (stays pinned on scroll)
+            Container(
+              width: double.infinity,
+              color: isDark ? AppColors.darkerGrey : AppColors.light,
+              child: const SafeArea(
+                bottom: false,
+                left: false,
+                right: false,
+                child: SizedBox.shrink(),
+              ),
+            ),
+
+            /// Scrollable Product Details Content
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        /// Product Image
+                        ProductImageSlider(product: product),
 
             /// Product Details
             Padding(
@@ -104,6 +132,12 @@ class ProductDetailsScreen extends StatelessWidget {
                   const SizedBox(height: AppSizes.spaceBtwSections),
                 ],
               ),
+            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
             ),
           ],
         ),
