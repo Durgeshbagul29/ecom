@@ -1,5 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ecom/common/widgets/appbar/appbar.dart';
+import 'package:ecom/common/widgets/profile_image_viewer/widgets/zoomable_image_view.dart';
+import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +14,7 @@ class ImagesController extends GetxController {
 
   // Variables
   RxString selectedProductImage = ''.obs;
+  final List<String> productImages = [];
 
   // Get All Images from product and variations
   List<String> getAllProductImages(ProductModel product) {
@@ -39,42 +44,132 @@ class ImagesController extends GetxController {
     // Assign first available image as Selected Image
     selectedProductImage.value = images.isNotEmpty ? images.first : '';
 
-    return images.toList();
+    productImages
+      ..clear()
+      ..addAll(images);
+
+    return productImages.toList();
   }
 
-  /// Shows Images Popup
-  void showEnlargedImage(String image) {
+  /// Shows Images Popup with zoom and left/right swipe navigation.
+  void showEnlargedImage(String image, {List<String>? images}) {
+    final galleryImages = (images != null && images.isNotEmpty)
+        ? images
+        : (productImages.isNotEmpty
+              ? List<String>.from(productImages)
+              : [image]);
+    final foundIndex = galleryImages.indexOf(image);
+    final initialIndex = foundIndex >= 0 ? foundIndex : 0;
+
     Get.to(
       fullscreenDialog: true,
-      () => Dialog.fullscreen(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSizes.defaultSpace * 2,
-                horizontal: AppSizes.defaultSpace,
-              ),
-              child: image.startsWith('http')
-                  ? CachedNetworkImage(imageUrl: image)
-                  : Image.asset(
-                      image.isEmpty ? AppImages.noProductImage : image,
-                    ),
+      () => _EnlargedProductImageViewer(
+        images: galleryImages,
+        initialIndex: initialIndex,
+        onImageChanged: (img) => selectedProductImage.value = img,
+      ),
+    );
+  }
+}
+
+class _EnlargedProductImageViewer extends StatefulWidget {
+  const _EnlargedProductImageViewer({
+    required this.images,
+    required this.initialIndex,
+    this.onImageChanged,
+  });
+
+  final List<String> images;
+  final int initialIndex;
+  final ValueChanged<String>? onImageChanged;
+
+  @override
+  State<_EnlargedProductImageViewer> createState() =>
+      _EnlargedProductImageViewerState();
+}
+
+class _EnlargedProductImageViewerState
+    extends State<_EnlargedProductImageViewer> {
+  late final PageController _pageController;
+  late int _currentIndex;
+  bool _isZoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildImage(String image) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSizes.defaultSpace),
+      child: image.startsWith('http')
+          ? CachedNetworkImage(
+              imageUrl: image,
+              fit: BoxFit.contain,
+              progressIndicatorBuilder: (_, __, downloadProgress) =>
+                  CircularProgressIndicator(
+                    value: downloadProgress.progress,
+                    color: AppColors.primary,
+                  ),
+              errorWidget: (_, __, ___) => const Icon(Icons.error),
+            )
+          : Image.asset(
+              image.isEmpty ? AppImages.noProductImage : image,
+              fit: BoxFit.contain,
             ),
-            const SizedBox(height: AppSizes.spaceBtwSections),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: 150,
-                child: OutlinedButton(
-                  onPressed: () => Get.back(),
-                  child: const Text('Close'),
-                ),
-              ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSystemUiOverlay(
+      child: Scaffold(
+        appBar: CustomAppBar(
+          showBackArrow: true,
+          title: widget.images.length > 1
+              ? Text(
+                  '${_currentIndex + 1} / ${widget.images.length}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                )
+              : null,
+          actions: [
+            IconButton(
+              onPressed: () => Get.back(),
+              icon: const Icon(Icons.close),
             ),
           ],
+        ),
+        body: PageView.builder(
+          controller: _pageController,
+          itemCount: widget.images.length,
+          physics: _isZoomed
+              ? const NeverScrollableScrollPhysics()
+              : const BouncingScrollPhysics(),
+          onPageChanged: (index) {
+            setState(() {
+              _currentIndex = index;
+              _isZoomed = false;
+            });
+            widget.onImageChanged?.call(widget.images[index]);
+          },
+          itemBuilder: (_, index) {
+            return ZoomableImageView(
+              onZoomChanged: (zoomed) {
+                if (_isZoomed != zoomed) {
+                  setState(() => _isZoomed = zoomed);
+                }
+              },
+              child: _buildImage(widget.images[index]),
+            );
+          },
         ),
       ),
     );

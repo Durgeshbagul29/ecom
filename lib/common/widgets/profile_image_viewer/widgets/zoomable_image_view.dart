@@ -8,12 +8,14 @@ class ZoomableImageView extends StatefulWidget {
     this.minScale = 1.0,
     this.maxScale = 4.0,
     this.doubleTapScale = 2.5,
+    this.onZoomChanged,
   });
 
   final Widget child;
   final double minScale;
   final double maxScale;
   final double doubleTapScale;
+  final ValueChanged<bool>? onZoomChanged;
 
   @override
   State<ZoomableImageView> createState() => _ZoomableImageViewState();
@@ -23,9 +25,26 @@ class _ZoomableImageViewState extends State<ZoomableImageView> {
   final TransformationController _transformationController =
       TransformationController();
   Offset? _doubleTapLocalPosition;
+  bool _isZoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transformationController.addListener(_onTransformChanged);
+  }
+
+  void _onTransformChanged() {
+    final currentScale = _transformationController.value.getMaxScaleOnAxis();
+    final zoomed = currentScale > widget.minScale + 0.05;
+    if (zoomed != _isZoomed) {
+      setState(() => _isZoomed = zoomed);
+      widget.onZoomChanged?.call(zoomed);
+    }
+  }
 
   @override
   void dispose() {
+    _transformationController.removeListener(_onTransformChanged);
     _transformationController.dispose();
     super.dispose();
   }
@@ -61,6 +80,7 @@ class _ZoomableImageViewState extends State<ZoomableImageView> {
       onDoubleTap: _handleDoubleTap,
       child: InteractiveViewer(
         transformationController: _transformationController,
+        panEnabled: _isZoomed,
         minScale: widget.minScale,
         maxScale: widget.maxScale,
         child: SizedBox.expand(
