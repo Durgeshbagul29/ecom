@@ -1,6 +1,8 @@
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
+import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/features/shop/screens/checkout/checkout.dart';
 import 'package:ecom/features/shop/screens/product_details/widgets/bottom_add_to_cart_widget.dart';
 import 'package:ecom/features/shop/screens/product_details/widgets/product_attributes.dart';
 import 'package:ecom/features/shop/screens/product_details/widgets/product_detail_image_slider.dart';
@@ -24,10 +26,14 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
+    final variationController = Get.isRegistered<VariationController>()
+        ? VariationController.instance
+        : Get.put(VariationController());
+    variationController.initProduct(product);
 
     return AppSystemUiOverlay(
       child: Scaffold(
-        bottomNavigationBar: const BottomAddToCart(),
+        bottomNavigationBar: BottomAddToCart(product: product),
         body: Column(
           children: [
             /// Top Safe Area matching ProductImageSlider background (stays pinned on scroll)
@@ -74,14 +80,14 @@ class ProductDetailsScreen extends StatelessWidget {
                   /// Attributes
                   if (product.productType == ProductType.variable.name ||
                       product.productType == ProductType.variable.toString())
-                    const ProductAttributes(),
+                    ProductAttributes(product: product),
                   const SizedBox(height: AppSizes.spaceBtwItems),
 
                   /// Checkout Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () => Get.to(() => const CheckoutScreen()),
                       child: const Text('Checkout'),
                     ),
                   ),
