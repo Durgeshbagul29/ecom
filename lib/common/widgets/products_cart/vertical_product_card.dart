@@ -5,7 +5,7 @@ import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
-import 'package:ecom/features/shop/controllers/product_controller.dart';
+import 'package:ecom/features/shop/controllers/product/product_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/features/shop/screens/product_details/product_details_screen.dart';
 import 'package:ecom/utils/constants/colors.dart';
@@ -41,7 +41,9 @@ class VerticalProductCard extends StatelessWidget {
 
     /// Product Container with side padding, color, edges, radius and shadow
     return GestureDetector(
-      onTap: () => Get.to(() => const ProductDetailsScreen()),
+      onTap: () => Get.to(
+        () => ProductDetailsScreen(product: product ?? ProductModel.empty()),
+      ),
       child: Container(
         width: 180,
         padding: const EdgeInsets.all(1),
@@ -114,7 +116,7 @@ class VerticalProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ProductTitleText(
-                    title: product?.title ?? "Men's Brown Belt",
+                    title: product?.title ?? "-",
                     smallSize: true,
                     textAlign: TextAlign.left,
                   ),
@@ -122,7 +124,7 @@ class VerticalProductCard extends StatelessWidget {
 
                   // Brand Text With Verified Icon
                   BrandTitleTextWithVerifiedIcon(
-                    title: product?.brand?.name ?? 'Nike',
+                    title: product?.brand?.name ?? '-',
                   ),
                 ],
               ),

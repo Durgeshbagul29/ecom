@@ -4,6 +4,7 @@ import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
+import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/features/shop/screens/product_details/product_details_screen.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
@@ -14,7 +15,9 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class HorizontalProductCard extends StatelessWidget {
-  const HorizontalProductCard({super.key});
+  const HorizontalProductCard({super.key, this.product});
+
+  final ProductModel? product;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,9 @@ class HorizontalProductCard extends StatelessWidget {
 
     /// Product Container with side padding, color, edges, radius and shadow
     return GestureDetector(
-      onTap: () => Get.to(() => const ProductDetailsScreen()),
+      onTap: () => Get.to(
+        () => ProductDetailsScreen(product: product ?? ProductModel.empty()),
+      ),
       child: Container(
         width: 310,
         padding: const EdgeInsets.all(1),
