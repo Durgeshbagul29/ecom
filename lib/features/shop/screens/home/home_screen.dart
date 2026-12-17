@@ -21,8 +21,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(ProductController());
-    
+    final homeController = Get.put(ProductController());
+
     return AppSystemUiOverlay(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
@@ -52,76 +52,107 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       /// Header
                       AppHeaderContainer(
-                        child: Column(children: [
-                          /// App Bar
-                          const HomeAppBar(),
-                          const SizedBox(height: AppSizes.spaceBtwSections),
+                        child: Column(
+                          children: [
+                            /// App Bar
+                            const HomeAppBar(),
+                            const SizedBox(height: AppSizes.spaceBtwSections),
 
-                /// Search Bar
-                AppSearchBar(text: AppText.searchBarTitle ,icon: Icons.search),
+                            /// Search Bar
+                            AppSearchBar(
+                              text: AppText.searchBarTitle,
+                              icon: Icons.search,
+                            ),
 
-                /// Categories
-                const Padding(padding: EdgeInsets.only(left: AppSizes.defaultSpace, top: AppSizes.defaultSpace),
-                child: Column(
-                  children: [
-                    // category Heading
-                    AppSectionHeading(title: AppText.popularCategories, showActionButton: false, textColor: AppColors.white),
-                    SizedBox(height: AppSizes.spaceBtwItems),
+                            /// Categories
+                            const Padding(
+                              padding: EdgeInsets.only(
+                                left: AppSizes.defaultSpace,
+                                top: AppSizes.defaultSpace,
+                              ),
+                              child: Column(
+                                children: [
+                                  // category Heading
+                                  AppSectionHeading(
+                                    title: AppText.popularCategories,
+                                    showActionButton: false,
+                                    textColor: AppColors.white,
+                                  ),
+                                  SizedBox(height: AppSizes.spaceBtwItems),
 
-                    // Categories List
-                    HomeCategories()
-                  ],
-                ),
-                ),
-                const SizedBox(height: AppSizes.spaceBtwSections),
-              ]),
-            ),
-
-            /// ------ Home Body ------
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.defaultSpace),
-              child: Column(
-                children: [
-                  /// Home Banners Slider
-                  const BannerSlider(
-                    cHeight: AppSizes.bannerHeight,
-                    autoPlay: true,
-                    autoPlaySec: AppSizes.bannerAutoPlayIntervalSec,
-                  ),
-                  const SizedBox(height: AppSizes.spaceBtwSections),
-
-                  /// Popular Products Heading
-                  AppSectionHeading(title: 'Popular Products',onPressed: () => Get.to(() => const AllProductsScreen())),
-                  const SizedBox(height: AppSizes.spaceBtwItems),
-
-                  /// Home Popular Products with Grid Layout
-                  
-                  Obx(() {
-                    if (controller.isLoading.value) {
-                      return const AppVerticalProductShimmer();
-                    }
-
-                    if (controller.featuredProducts.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'No Data Found!',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                                  // Categories List
+                                  HomeCategories(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSizes.spaceBtwSections),
+                          ],
                         ),
-                      );
-                    }
-
-                    return AppGridlayout(
-                      itemCount: controller.featuredProducts.length,
-                      itemBuilder: (_, index) => VerticalProductCard(
-                        product: controller.featuredProducts[index],
                       ),
-                    );
-                  }),
-                  
-                  const SizedBox(height: AppSizes.spaceBtwSections),
-                ],
-              )
-            )
+
+                      /// ------ Home Body ------
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSizes.defaultSpace,
+                        ),
+                        child: Column(
+                          children: [
+                            /// Home Banners Slider
+                            const BannerSlider(
+                              cHeight: AppSizes.bannerHeight,
+                              autoPlay: true,
+                              autoPlaySec: AppSizes.bannerAutoPlayIntervalSec,
+                            ),
+                            const SizedBox(height: AppSizes.spaceBtwSections),
+
+                            /// Popular Products Heading
+                            AppSectionHeading(
+                              title: 'Popular Products',
+                              onPressed: () => Get.to(
+                                () => AllProductsScreen(
+                                  title: 'Popular Products',
+                                  // query: FirebaseFirestore.instance
+                                  //     .collection('Products')
+                                  //     .where('IsFeatures', isEqualTo: true)
+                                  //     .limit(6),
+                                  futureMethod: homeController
+                                      .fetchAllFeaturedProducts(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSizes.spaceBtwItems),
+
+                            /// Home Popular Products with Grid Layout
+                            Obx(() {
+                              if (homeController.isLoading.value) {
+                                return const AppVerticalProductShimmer();
+                              }
+
+                              if (homeController.featuredProducts.isEmpty) {
+                                return Center(
+                                  child: Text(
+                                    'No Data Found!',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                );
+                              }
+
+                              return AppGridlayout(
+                                itemCount:
+                                    homeController.featuredProducts.length,
+                                itemBuilder: (_, index) => VerticalProductCard(
+                                  product:
+                                      homeController.featuredProducts[index],
+                                ),
+                              );
+                            }),
+
+                            const SizedBox(height: AppSizes.spaceBtwSections),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

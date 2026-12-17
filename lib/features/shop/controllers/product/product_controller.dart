@@ -18,6 +18,7 @@ class ProductController extends GetxController {
     super.onInit();
   }
 
+/// fetch the featured products from Firestore Databaseetch 
   Future<void> fetchFeaturedProducts() async {
     try {
       if (kDebugMode) {
@@ -73,6 +74,52 @@ class ProductController extends GetxController {
     }
   }
 
+  /// fetch all featured products from Firestore Databaseetch 
+  Future<List<ProductModel>> fetchAllFeaturedProducts() async {
+    try {
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT CONTROLLER - FETCH REQUEST] ====================',
+        );
+        debugPrint('Starting fetchFeaturedProducts()...');
+      }
+
+      // Fetch featured products from repository
+      final products = await productRepository.getFeaturedProducts();
+
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT CONTROLLER - FETCH RESPONSE] ====================',
+        );
+        debugPrint('Featured Products Count: ${featuredProducts.length}');
+        for (final product in featuredProducts) {
+          debugPrint(
+            ' -> ID: ${product.id} | Title: "${product.title}" | '
+            'Price: ${product.price} | SalePrice: ${product.salePrice} | '
+            'IsFeatured: ${product.isFeatured} | Thumbnail: ${product.thumbnail}',
+          );
+        }
+        debugPrint(
+          '===============================================================================',
+        );
+      }
+      return products;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT CONTROLLER - FETCH ERROR] ====================',
+        );
+        debugPrint('Error: $e');
+        debugPrint(
+          '============================================================================',
+        );
+      }
+      AppLoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+      return [];
+    } 
+  }
+
+  
   /// Returns true when the product is a single (non-variable) product.
   bool isSingleProduct(ProductModel product) {
     return product.productType == ProductType.single.name ||

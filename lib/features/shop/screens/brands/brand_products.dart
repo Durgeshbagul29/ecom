@@ -21,7 +21,7 @@ class BrandProductsScreen extends StatelessWidget {
               const SizedBox(height: AppSizes.spaceBtwSections),
 
               /// Brand Products
-              SortableProducts(),
+              SortableProducts(products: []),
             ],
           ),
         ),

@@ -53,7 +53,7 @@ class AppRoutes {
     ),
     GetPage<dynamic>(
       name: allProducts,
-      page: () => const AllProductsScreen(),
+      page: () => const AllProductsScreen(title: 'All Products'),
       opaque: true,
     ),
     GetPage<dynamic>(

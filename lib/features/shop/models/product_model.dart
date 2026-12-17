@@ -74,44 +74,66 @@ class ProductModel {
     };
   }
 
+
+  /// Map JSON-Oriented document Snapshot from Firestore to Model
   factory ProductModel.fromSnapshot(
     DocumentSnapshot<Map<String, dynamic>> document,
   ) {
     final data = document.data();
     if (data == null) return ProductModel.empty();
+    return ProductModel._fromMap(document.id, data);
+  }
+
+  /// Map JSON-Oriented query document Snapshot from Firestore to Model
+  factory ProductModel.fromQuerySnapshot(
+    QueryDocumentSnapshot<Object?> document,
+  ) {
+    final raw = document.data();
+    if (raw is! Map) return ProductModel.empty();
+    return ProductModel._fromMap(document.id, Map<String, dynamic>.from(raw));
+  }
+
+  factory ProductModel._fromMap(String id, Map<String, dynamic> data) {
     return ProductModel(
-      id: document.id,
+      id: id,
       sku: data['SKU']?.toString(),
       title: data['Title']?.toString() ?? '',
-      stock: int.tryParse(data['Stock']?.toString() ?? '0') ?? 0,
+      stock: data['Stock'] is num
+          ? (data['Stock'] as num).toInt()
+          : int.tryParse(data['Stock']?.toString() ?? '') ?? 0,
       isFeatured: data['IsFeatured'] is bool ? data['IsFeatured'] as bool : false,
-      price: double.tryParse(data['Price']?.toString() ?? '0') ?? 0.0,
-      salePrice: double.tryParse(data['SalePrice']?.toString() ?? '0') ?? 0.0,
+      price: double.tryParse(data['Price']?.toString() ?? '') ?? 0.0,
+      salePrice: double.tryParse(data['SalePrice']?.toString() ?? '') ?? 0.0,
       thumbnail: data['Thumbnail']?.toString() ?? '',
+      date: data['Date'] is Timestamp
+          ? (data['Date'] as Timestamp).toDate()
+          : (data['Date'] is DateTime ? data['Date'] as DateTime : null),
       categoryId: data['CategoryId']?.toString(),
       subCategoryId: data['SubCategoryId']?.toString(),
       description: data['Description']?.toString(),
       productType: data['ProductType']?.toString() ?? '',
-      brand: data['Brand'] != null
+      brand: data['Brand'] is Map
           ? BrandModel.fromJson(Map<String, dynamic>.from(data['Brand'] as Map))
           : null,
-      images: data['Images'] != null
-          ? List<String>.from(data['Images'] as List)
+      images: data['Images'] is List
+          ? (data['Images'] as List).map((e) => e.toString()).toList()
           : [],
-      productAttributes: data['ProductAttributes'] != null
+      productAttributes: data['ProductAttributes'] is List
           ? (data['ProductAttributes'] as List)
+              .whereType<Map>()
               .map(
                 (e) => ProductAttributeModel.fromJson(
-                  Map<String, dynamic>.from(e as Map),
+                  Map<String, dynamic>.from(e),
                 ),
               )
               .toList()
           : [],
-      productVariations: data['ProductVariations'] != null
+      productVariations: data['ProductVariations'] is List
           ? (data['ProductVariations'] as List)
+              .whereType<Map>()
               .map(
                 (e) => ProductVariationModel.fromJson(
-                  Map<String, dynamic>.from(e as Map),
+                  Map<String, dynamic>.from(e),
                 ),
               )
               .toList()
@@ -119,7 +141,4 @@ class ProductModel {
     );
   }
 }
-
-
-/// Map JSON-Oriented document to Model using fromJson() static method
 
