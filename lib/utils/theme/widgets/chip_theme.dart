@@ -1,3 +1,4 @@
+import 'package:ecom/utils/theme/theme.dart';
 import 'package:flutter/material.dart';
 
 import '../../constants/colors.dart';
@@ -8,7 +9,7 @@ class AppChipTheme{
 
   static ChipThemeData lightChipTheme = ChipThemeData(
     disabledColor: AppColors.grey.withValues(alpha: 0.4),
-    labelStyle: const TextStyle(color: AppColors.black),
+    labelStyle: const TextStyle(fontFamily: AppTheme.fontFamily, color: AppColors.black),
     selectedColor: AppColors.primary,
     padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12),
     checkmarkColor: AppColors.white,
@@ -16,7 +17,7 @@ class AppChipTheme{
 
   static ChipThemeData darkChipTheme = ChipThemeData(
     disabledColor: AppColors.darkerGrey,
-    labelStyle: const TextStyle(color: AppColors.white),
+    labelStyle: const TextStyle(fontFamily: AppTheme.fontFamily, color: AppColors.white),
     selectedColor: AppColors.primary,
     padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12),
     checkmarkColor: AppColors.white,
