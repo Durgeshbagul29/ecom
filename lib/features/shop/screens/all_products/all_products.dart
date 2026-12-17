@@ -27,31 +27,37 @@ class AllProductsScreen extends StatelessWidget {
     final controller = Get.put(AllProductController());
 
     return Scaffold(
-      appBar: CustomAppBar(title: Text(title), showBackArrow: true),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.defaultSpace),
-          child: FutureBuilder(
-            future: futureMethod ?? controller.fetchProductsByQuery(query),
-            builder: (context, snapshot) {
-              /// Check the state of the FutureBuilder snapshot
-              const loader = AppVerticalProductShimmer();
+      appBar: CustomAppBar(
+        title: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        showBackArrow: true,
+      ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.defaultSpace),
+            child: FutureBuilder(
+              future: futureMethod ?? controller.fetchProductsByQuery(query),
+              builder: (context, snapshot) {
+                /// Check the state of the FutureBuilder snapshot
+                const loader = AppVerticalProductShimmer();
 
-              final widget = AppCloudHelperFunction.checkMultiRecordState(
-                snapshot,
-                loader,
-                Text('No Products Found!..'),
-                Text('Something went wrong..'),
-              );
+                final widget = AppCloudHelperFunction.checkMultiRecordState(
+                  snapshot,
+                  loader,
+                  Text('No Products Found!..'),
+                  Text('Something went wrong..'),
+                );
 
-              // Return approprite widget based on snapshot state
-              if (widget != null) return widget;
+                // Return approprite widget based on snapshot state
+                if (widget != null) return widget;
 
-              // Products found
-              final products = snapshot.data!;
+                // Products found
+                final products = snapshot.data!;
 
-              return SortableProducts(products: products);
-            },
+                return SortableProducts(products: products);
+              },
+            ),
           ),
         ),
       ),

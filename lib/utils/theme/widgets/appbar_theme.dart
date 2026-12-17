@@ -1,4 +1,6 @@
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
+import 'package:ecom/utils/theme/theme.dart';
+import 'package:ecom/utils/theme/widgets/text_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../../constants/colors.dart';
@@ -15,7 +17,10 @@ class AppAppBarTheme {
     surfaceTintColor: Colors.transparent,
     iconTheme: const IconThemeData(color: AppColors.black, size: AppSizes.iconMd),
     actionsIconTheme: const IconThemeData(color: AppColors.black, size: AppSizes.iconMd),
-    titleTextStyle: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: AppColors.black),
+    titleTextStyle: AppTextTheme.lightTextTheme.headlineSmall?.copyWith(
+      fontFamily: AppTheme.fontFamily,
+      color: AppColors.black,
+    ),
     systemOverlayStyle: AppSystemUiOverlay.getOverlayStyle(isDark: false),
   );
 
@@ -27,7 +32,10 @@ class AppAppBarTheme {
     surfaceTintColor: Colors.transparent,
     iconTheme: const IconThemeData(color: AppColors.white, size: AppSizes.iconMd),
     actionsIconTheme: const IconThemeData(color: AppColors.white, size: AppSizes.iconMd),
-    titleTextStyle: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: AppColors.white),
+    titleTextStyle: AppTextTheme.darkTextTheme.headlineSmall?.copyWith(
+      fontFamily: AppTheme.fontFamily,
+      color: AppColors.white,
+    ),
     systemOverlayStyle: AppSystemUiOverlay.getOverlayStyle(isDark: true),
   );
 }

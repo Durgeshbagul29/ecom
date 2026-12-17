@@ -14,10 +14,12 @@ class AppTheme {
   /// singleton cls constructor
   AppTheme._();
 
+  static const String fontFamily = 'Nunito';
+
   // light theme
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
-    fontFamily: 'Nunito',
+    fontFamily: fontFamily,
     brightness: Brightness.light,
     primaryColor: AppColors.primary,
     disabledColor: AppColors.grey,
@@ -35,7 +37,7 @@ class AppTheme {
   // dark theme
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
-    fontFamily: 'Nunito',
+    fontFamily: fontFamily,
     brightness: Brightness.dark,
     primaryColor: AppColors.primary,
     disabledColor: AppColors.grey,
