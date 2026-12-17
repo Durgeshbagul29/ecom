@@ -5,6 +5,7 @@ import 'package:ecom/common/widgets/shimmers/vertical_product_shimmer.dart';
 import 'package:ecom/features/shop/controllers/product/all_product_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/constants/sizes.dart';
+import 'package:ecom/utils/helpers/cloud_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -36,21 +37,17 @@ class AllProductsScreen extends StatelessWidget {
               /// Check the state of the FutureBuilder snapshot
               const loader = AppVerticalProductShimmer();
 
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return loader;
-              }
+              final widget = AppCloudHelperFunction.checkMultiRecordState(
+                snapshot,
+                loader,
+                Text('No Products Found!..'),
+                Text('Something went wrong..'),
+              );
 
-              if (!snapshot.hasData ||
-                  snapshot.data == null ||
-                  snapshot.data!.isEmpty) {
-                return const Center(child: Text('No Products Found..!'));
-              }
+              // Return approprite widget based on snapshot state
+              if (widget != null) return widget;
 
-              if (snapshot.hasError) {
-                return const Center(child: Text('Something went wrong..'));
-              }
-
-              // Products found 
+              // Products found
               final products = snapshot.data!;
 
               return SortableProducts(products: products);
