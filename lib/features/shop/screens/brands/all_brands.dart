@@ -1,6 +1,8 @@
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/layouts/grid_layout.dart';
+import 'package:ecom/common/widgets/shimmers/brands_shimmer.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
+import 'package:ecom/features/shop/controllers/product/brand_controller.dart';
 import 'package:ecom/features/shop/screens/brands/brand_products.dart';
 import 'package:ecom/features/shop/screens/store/widgets/brand_card.dart';
 import 'package:ecom/utils/constants/sizes.dart';
@@ -12,6 +14,8 @@ class AllBrandsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brandController = BrandController.instance;
+
     return Scaffold(
       appBar: CustomAppBar(title: Text('All Brands'), showBackArrow: true),
       body: SingleChildScrollView(
@@ -23,8 +27,35 @@ class AllBrandsScreen extends StatelessWidget {
               const AppSectionHeading(title: 'Brands', showActionButton: false),
               const SizedBox(height: AppSizes.spaceBtwItems),
 
-              /// All Available Brands
-              AppGridlayout(itemCount: 21, mainAxisExtent: 80, itemBuilder: (context, index) => BrandCard(showBorder: true, onTap: () => Get.to(() => const BrandProductsScreen())))
+              /// Grid Layout of All Available Brands
+              Obx(() {
+                if (brandController.isLoading.value) return const AppBrandsShimmer();
+
+                if (brandController.feacturedBrands.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No Data Found!',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium!.apply(color: Colors.white),
+                    ),
+                  );
+                }
+
+                return AppGridlayout(
+                  itemCount: brandController.allBrands.length,
+                  mainAxisExtent: 70,
+                  itemBuilder: (_, index) {
+                    final brands = brandController.allBrands[index];
+
+                    return BrandCard(
+                      showBorder: true,
+                      onTap: () => Get.to(() => BrandProductsScreen(brand: brands)),
+                      brand: brands,
+                    );
+                  },
+                );
+              }),
             ],
           ),
         ),

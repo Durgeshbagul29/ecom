@@ -24,12 +24,12 @@ class AppCloudHelperFunction {
   //                         CHECK STATE FOR Multiple LIST
   //-----------------------------------------------------------------------
 
-  static Widget? checkMultiRecordState<T>(
-    AsyncSnapshot<List<T>> snapshot,
+  static Widget? checkMultiRecordState<T>({
+    required AsyncSnapshot<List<T>> snapshot,
     Widget? loader,
     Widget? nothingFound,
     Widget? error,
-  ) {
+  }) {
     if (snapshot.connectionState == ConnectionState.waiting) {
       if (loader != null) return loader;
       return const Center(child: CircularProgressIndicator());
@@ -44,7 +44,7 @@ class AppCloudHelperFunction {
       if (error != null) return error;
       return const Center(child: Text('Something went wrong..'));
     }
-    
+
     return null;
   }
 }

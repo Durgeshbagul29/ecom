@@ -163,8 +163,66 @@ class ProductRepository extends GetxController {
 
   void _logError(String type, String details) {
     if (!kDebugMode) return;
-    debugPrint('==================== [PRODUCT REPO: $type] ====================');
+    debugPrint(
+      '==================== [PRODUCT REPO: $type] ====================',
+    );
     debugPrint(details);
-    debugPrint('========================================================================');
+    debugPrint(
+      '========================================================================',
+    );
+  }
+
+  /// Get specific brand products...
+  Future<List<ProductModel>> getBrandProducts({
+    required String brandId,
+    int limit = -1,
+  }) async {
+    try {
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT REPO: GET ALL BRAND PRODUCTS] ====================',
+        );
+      }
+
+      final querySnapshot = limit == -1
+          ? await _db
+                .collection('Products')
+                .where('Brand.Id', isEqualTo: brandId)
+                .get()
+          : await _db
+                .collection('Products')
+                .where('Brand.Id', isEqualTo: brandId)
+                .limit(limit)
+                .get();
+
+      final products = querySnapshot.docs
+          .map((pro) => ProductModel.fromSnapshot(pro))
+          .toList();
+
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT REPO: GET ALL  BRAND PRODUCTS RESPONSE] ====================',
+        );
+        debugPrint('Documents Count: ${querySnapshot.docs.length}');
+        for (final doc in querySnapshot.docs) {
+          debugPrint('Doc ID: ${doc.id} | Raw Data: ${doc.data()}');
+        }
+        debugPrint(
+          '===================================================================================',
+        );
+      }
+
+      return products;
+      
+    } on FirebaseException catch (e) {
+      _logError('FIREBASE ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      _logError('PLATFORM ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppPlatformException(e.code).message;
+    } catch (e) {
+      _logError('UNEXPECTED ERROR', 'Error: $e');
+      throw 'Something went wrong. Please try again.';
+    }
   }
 }

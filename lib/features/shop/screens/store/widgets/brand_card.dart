@@ -2,9 +2,9 @@
 import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
 import 'package:ecom/common/widgets/images_design/app_circular_iamge.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
+import 'package:ecom/features/shop/models/brand_model.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/enums.dart';
-import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
@@ -13,9 +13,10 @@ class BrandCard extends StatelessWidget {
   const BrandCard({
     super.key,
     required this.showBorder,
-    this.onTap,
+    this.onTap, required this.brand,
   });
 
+  final BrandModel brand;
   final bool showBorder;
   final void Function()? onTap;
 
@@ -37,9 +38,9 @@ class BrandCard extends StatelessWidget {
             // Use Flexible to solved render flex error of text
             Flexible(
               child: AppCircularImage(
-                  isNetworkingImage: false,
+                  isNetworkingImage: true,
                   fit: BoxFit.contain,
-                  image: AppImages.nike,
+                  image: brand.image,
                   backgroundColor: Colors.transparent,
                   overlayColor: isDark ? AppColors.white : AppColors.charcoalBlack),
             ),
@@ -51,8 +52,8 @@ class BrandCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const BrandTitleTextWithVerifiedIcon(title: 'Nike', brandTextSize: TextSizes.large),
-                  Text('300 products', overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium),
+                  BrandTitleTextWithVerifiedIcon(title: brand.name, brandTextSize: TextSizes.large),
+                  Text('${brand.productsCount ?? 0} products', overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium),
                 ],
               ),
             )

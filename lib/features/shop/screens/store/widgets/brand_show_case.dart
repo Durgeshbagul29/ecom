@@ -1,4 +1,5 @@
 import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
+import 'package:ecom/features/shop/models/brand_model.dart';
 import 'package:ecom/features/shop/screens/store/widgets/brand_card.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
@@ -23,7 +24,7 @@ class AppBrandShowcase extends StatelessWidget {
       child: Column(
         children: [
           /// Brand with products count
-          const BrandCard(showBorder: false),
+          BrandCard(showBorder: false, brand: BrandModel.empty()),
           const SizedBox(height: AppSizes.spaceBtwItems),
 
           /// Top 3 images of Brand

@@ -1,5 +1,7 @@
 import 'package:ecom/data/repositories/brands/brand_repository.dart';
+import 'package:ecom/data/repositories/product/product_repository.dart';
 import 'package:ecom/features/shop/models/brand_model.dart';
+import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:get/get.dart';
 
@@ -34,6 +36,19 @@ class BrandController extends GetxController {
     } finally {
       // stop loader
       isLoading.value = false;
+    }
+  }
+
+
+  /// Get Products for specific brand.
+  Future<List<ProductModel>> getBrandProducts(String brandId) async {
+    try {
+      final products = await ProductRepository.instance.getBrandProducts(brandId: brandId);
+
+    return products;
+    } catch (e) {
+      AppLoaders.errorSnackBar(title: 'Oh shit!', message: e.toString());
+      return [];
     }
   }
 }

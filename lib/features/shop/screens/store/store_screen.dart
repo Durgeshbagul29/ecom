@@ -2,8 +2,10 @@ import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/appbar/tab_bar.dart';
 import 'package:ecom/common/widgets/layouts/grid_layout.dart';
 import 'package:ecom/common/widgets/products_cart/cart_menu_icon.dart';
+import 'package:ecom/common/widgets/shimmers/brands_shimmer.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/shop/controllers/category_controller.dart';
+import 'package:ecom/features/shop/controllers/product/brand_controller.dart';
 import 'package:ecom/features/shop/screens/brands/all_brands.dart';
 import 'package:ecom/features/shop/screens/brands/brand_products.dart';
 import 'package:ecom/features/shop/screens/home/widgets/app_search_bar.dart';
@@ -23,20 +25,22 @@ class StoreScreen extends StatelessWidget {
     /// Dark Mode Variable
     final isDark = AppHelperFunctions.isDarkMode(context);
     final categoryController = Get.put(CategoryController());
+    final brandController = Get.put(BrandController());
 
     return Obx(() {
       final categories = categoryController.featuredCategories;
 
       if (categoryController.isLoading.value && categories.isEmpty) {
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
 
       if (categories.isEmpty) {
         return Scaffold(
           appBar: CustomAppBar(
-            title: Text('Store', style: Theme.of(context).textTheme.headlineMedium),
+            title: Text(
+              'Store',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             actions: [
               MyCartCounterIcon(
                 iconColor: Theme.of(context).primaryColor,
@@ -53,7 +57,10 @@ class StoreScreen extends StatelessWidget {
         length: categories.length,
         child: Scaffold(
           appBar: CustomAppBar(
-            title: Text('Store', style: Theme.of(context).textTheme.headlineMedium),
+            title: Text(
+              'Store',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
             actions: [
               MyCartCounterIcon(
                 iconColor: Theme.of(context).primaryColor,
@@ -68,7 +75,9 @@ class StoreScreen extends StatelessWidget {
                   automaticallyImplyLeading: false,
                   pinned: true,
                   floating: true,
-                  backgroundColor: isDark ? AppColors.charcoalBlack : AppColors.white,
+                  backgroundColor: isDark
+                      ? AppColors.charcoalBlack
+                      : AppColors.white,
                   expandedHeight: 390,
 
                   flexibleSpace: Padding(
@@ -91,31 +100,51 @@ class StoreScreen extends StatelessWidget {
                         /// Featured Brands
                         AppSectionHeading(
                           title: 'Featured Brands',
-                          onPressed: () => Get.to(() => const AllBrandsScreen()),
+                          onPressed: () =>
+                              Get.to(() => const AllBrandsScreen()),
                         ),
                         const SizedBox(height: AppSizes.spaceBtwItems / 1.5),
 
                         /// Grid Layout of Brands
-                        AppGridlayout(
-                          itemCount: 4,
-                          mainAxisExtent: 70,
-                          itemBuilder: (_, index) {
-                            return BrandCard(showBorder: true, onTap: () => Get.to(() => const BrandProductsScreen()));
-                          },
-                        ),
+                        Obx(() {
+                          if (brandController.isLoading.value) return const AppBrandsShimmer();
+
+                          if (brandController.feacturedBrands.isEmpty) {
+                            return Center(child: Text('No Data Found!', style: Theme.of(context).textTheme.bodyMedium!.apply(color: Colors.white)));
+                          }
+
+
+                          return AppGridlayout(
+                            itemCount: brandController.feacturedBrands.length,
+                            mainAxisExtent: 70,
+                            itemBuilder: (_, index) {
+                              final brands = brandController.feacturedBrands[index];    
+                              
+                              return BrandCard(
+                                showBorder: true,
+                                onTap: () =>
+                                    Get.to(() => BrandProductsScreen(brand: brands)), brand: brands,
+                              );
+                            },
+                          );
+                        }),
                       ],
                     ),
                   ),
 
                   /// Categories Tabs
                   bottom: AppTabBar(
-                    tabs: categories.map((category) => Tab(child: Text(category.name))).toList(),
+                    tabs: categories
+                        .map((category) => Tab(child: Text(category.name)))
+                        .toList(),
                   ),
                 ),
               ];
             },
             body: TabBarView(
-              children: categories.map((category) => const CategoryTab()).toList(),
+              children: categories
+                  .map((category) => const CategoryTab())
+                  .toList(),
             ),
           ),
         ),
