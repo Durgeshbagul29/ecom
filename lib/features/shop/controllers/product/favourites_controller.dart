@@ -94,8 +94,9 @@ class FavouritesController extends GetxController {
   /// Returns whether a product is currently favourited.
   bool isFavourite(String productId) {
     final id = productId.trim();
-    if (id.isEmpty) return false;
-    return favourites[id] ?? false;
+    // Always read the RxMap so Obx registers a dependency even when id is empty.
+    final isFav = favourites[id] ?? false;
+    return id.isNotEmpty && isFav;
   }
 
   /// Toggles a product's wishlist state and persists it locally.
