@@ -20,30 +20,33 @@ class BrandProductsScreen extends StatelessWidget {
     
     return Scaffold(
       appBar: CustomAppBar(title: Text(brand.name), showBackArrow: true),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.defaultSpace),
-          child: Column(
-            children: [
-              /// Brand Details
-              BrandCard(showBorder: true, brand: brand),
-              const SizedBox(height: AppSizes.spaceBtwSections),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.defaultSpace),
+            child: Column(
+              children: [
+                /// Brand Details
+                BrandCard(showBorder: true, brand: brand),
+                const SizedBox(height: AppSizes.spaceBtwSections),
 
-              /// Brand Products
-              FutureBuilder(
-                future: brandController.getBrandProducts(brand.id),
-                builder: (context, snapshot) {
-                  /// Handle Loader, No Reacords and Error Message State
-                  const loader = AppVerticalProductShimmer();
-                  final widget = AppCloudHelperFunction.checkMultiRecordState(snapshot: snapshot, loader: loader);
-                  if (widget != null) return widget;
+                /// Brand Products
+                FutureBuilder(
+                  future: brandController.getBrandProducts(brand.id),
+                  builder: (context, snapshot) {
+                    /// Handle Loader, No Reacords and Error Message State
+                    const loader = AppVerticalProductShimmer();
+                    final widget = AppCloudHelperFunction.checkMultiRecordState(snapshot: snapshot, loader: loader);
+                    if (widget != null) return widget;
 
-                  /// Record Found
-                  final brandProducts = snapshot.data!;
-                  return SortableProducts(products: brandProducts);
-                }
-              ),
-            ],
+                    /// Record Found
+                    final brandProducts = snapshot.data!;
+                    return SortableProducts(products: brandProducts);
+                  }
+                ),
+              ],
+            ),
           ),
         ),
       ),
