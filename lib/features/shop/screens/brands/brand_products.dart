@@ -33,7 +33,7 @@ class BrandProductsScreen extends StatelessWidget {
 
                 /// Brand Products
                 FutureBuilder(
-                  future: brandController.getBrandProducts(brand.id),
+                  future: brandController.getBrandProducts(brandId: brand.id),
                   builder: (context, snapshot) {
                     /// Handle Loader, No Reacords and Error Message State
                     const loader = AppVerticalProductShimmer();

@@ -30,4 +30,55 @@ class BrandRepository extends GetxController {
       throw 'Something went wrong while fetching Brands';
     }
   }
+
+  /// Get Brands For category
+  Future<List<BrandModel>> getBrandsForCategory(String categoryId) async {
+    try {
+      final trimmedCategoryId = categoryId.trim();
+      if (trimmedCategoryId.isEmpty) return [];
+
+      // Query to get all documents where categoryId matches the provided categoryId.
+      QuerySnapshot brandCategoryQuery = await _db
+          .collection('BrandCategory')
+          .where('categoryId', isEqualTo: trimmedCategoryId)
+          .get();
+
+      // Extract unique, non-empty brandIds from the documents
+      final brandIds = brandCategoryQuery.docs
+          .map(
+            (doc) =>
+                (doc.data() as Map<String, dynamic>)['brandId']
+                    ?.toString()
+                    .trim() ??
+                '',
+          )
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      if (brandIds.isEmpty) return [];
+
+      // Query to get all documents where the brandId is in the list of brandId, FieldPath.documentId to query documents in Collection.
+      final brandsQuery = await _db
+          .collection('Brands')
+          .where(FieldPath.documentId, whereIn: brandIds.take(30).toList())
+          .limit(2)
+          .get();
+
+      // Extract brand names or other relevant data from documents
+      final brands = brandsQuery.docs
+          .map((doc) => BrandModel.fromSnapshot(doc))
+          .toList();
+
+      return brands;
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      throw AppPlatformException(e.code).message;
+    } on FormatException catch (_) {
+      throw const AppFormatException();
+    } catch (e) {
+      throw 'Something went wrong while fetching Brands';
+    }
+  }
 }

@@ -1,5 +1,7 @@
 import 'package:ecom/data/repositories/categories/category_repository.dart';
+import 'package:ecom/data/repositories/product/product_repository.dart';
 import 'package:ecom/features/shop/models/category_model.dart';
+import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -74,4 +76,9 @@ class CategoryController extends GetxController {
   /// Load selected categories data
 
   /// Get Category or Sub-Category Products
+  Future<List<ProductModel>> getCategoryProducts({required String categoryId, int limit = 4}) async {
+    // Fetch limited (4) products against each SubCategory
+    final products = await ProductRepository.instance.getProductsForCategory(categoryId: categoryId, limit: limit);
+    return products; 
+  }
 }

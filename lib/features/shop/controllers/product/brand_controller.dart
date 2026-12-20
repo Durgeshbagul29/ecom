@@ -29,8 +29,9 @@ class BrandController extends GetxController {
 
       allBrands.assignAll(brands);
 
-      feacturedBrands.assignAll(allBrands.where((brand)=> brand.isFeatured ?? false).take(4));
-   
+      feacturedBrands.assignAll(
+        allBrands.where((brand) => brand.isFeatured ?? false).take(4),
+      );
     } catch (e) {
       AppLoaders.errorSnackBar(title: 'Oh Shit!', message: e.toString());
     } finally {
@@ -39,13 +40,29 @@ class BrandController extends GetxController {
     }
   }
 
-
   /// Get Products for specific brand.
-  Future<List<ProductModel>> getBrandProducts(String brandId) async {
+  Future<List<ProductModel>> getBrandProducts({
+    required brandId,
+    int limit = -1,
+  }) async {
     try {
-      final products = await ProductRepository.instance.getBrandProducts(brandId: brandId);
+      final products = await ProductRepository.instance.getBrandProducts(
+        brandId: brandId, limit: limit
+      );
 
-    return products;
+      return products;
+    } catch (e) {
+      AppLoaders.errorSnackBar(title: 'Oh shit!', message: e.toString());
+      return [];
+    }
+  }
+
+  /// Get Brands for category.
+  Future<List<BrandModel>> getBrandsForCategory(String categoryId) async {
+    try {
+      final brands = await brandRepositoty.getBrandsForCategory(categoryId);
+
+      return brands;
     } catch (e) {
       AppLoaders.errorSnackBar(title: 'Oh shit!', message: e.toString());
       return [];

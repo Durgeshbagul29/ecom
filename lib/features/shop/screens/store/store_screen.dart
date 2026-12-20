@@ -143,7 +143,7 @@ class StoreScreen extends StatelessWidget {
             },
             body: TabBarView(
               children: categories
-                  .map((category) => const CategoryTab())
+                  .map((category) => CategoryTab(category: category))
                   .toList(),
             ),
           ),

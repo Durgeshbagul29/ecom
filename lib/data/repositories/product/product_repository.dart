@@ -225,4 +225,61 @@ class ProductRepository extends GetxController {
       throw 'Something went wrong. Please try again.';
     }
   }
+
+  /// Get Category or Sub-Category Products
+  Future<List<ProductModel>> getProductsForCategory({
+    required String categoryId,
+    int limit = 4,
+  }) async {
+    try {
+      final trimmedCategoryId = categoryId.trim();
+
+      // Query to get all documents where categoryId matches the provided categoryId
+      final query = _db
+          .collection('ProductCategory')
+          .where('categoryId', isEqualTo: trimmedCategoryId);
+      final productCategoryQuery = limit == -1
+          ? await query.get()
+          : await query.limit(limit).get();
+
+      // Extract unique, non-empty productIds from the documents
+      final productIds = productCategoryQuery.docs
+          .map((doc) => doc.data()['productId']?.toString().trim() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      // Query Products in chunks of 30 to respect Firestore's whereIn limit
+      final products = <ProductModel>[];
+      final productDocs = kDebugMode
+          ? <QueryDocumentSnapshot<Map<String, dynamic>>>[]
+          : null;
+
+      for (var i = 0; i < productIds.length; i += 30) {
+        final end = i + 30 > productIds.length ? productIds.length : i + 30;
+        final chunk = productIds.sublist(i, end);
+
+        final productsQuery = await _db
+            .collection('Products')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        products.addAll(productsQuery.docs.map(ProductModel.fromSnapshot));
+        productDocs?.addAll(productsQuery.docs);
+      }
+
+      
+
+      return products;
+    } on FirebaseException catch (e) {
+      _logError('FIREBASE ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      _logError('PLATFORM ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppPlatformException(e.code).message;
+    } catch (e) {
+      _logError('UNEXPECTED ERROR', 'Error: $e');
+      throw 'Something went wrong. Please try again.';
+    }
+  }
 }
