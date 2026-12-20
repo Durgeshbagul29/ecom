@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
+import 'package:ecom/common/widgets/loaders/animation_loader.dart';
 import 'package:ecom/common/widgets/products_cart/sortable_products.dart';
 import 'package:ecom/common/widgets/shimmers/vertical_product_shimmer.dart';
 import 'package:ecom/features/shop/controllers/product/all_product_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/cloud_helpers.dart';
 import 'package:flutter/material.dart';
@@ -30,32 +32,47 @@ class AllProductsScreen extends StatelessWidget {
       appBar: CustomAppBar(title: Text(title), showBackArrow: true),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSizes.defaultSpace),
-            child: FutureBuilder(
-              future: futureMethod ?? controller.fetchProductsByQuery(query),
-              builder: (context, snapshot) {
-                /// Check the state of the FutureBuilder snapshot
-                const loader = AppVerticalProductShimmer();
+        child: FutureBuilder(
+          future: futureMethod ?? controller.fetchProductsByQuery(query),
+          builder: (context, snapshot) {
+            /// Check the state of the FutureBuilder snapshot
+            const loader = SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.all(AppSizes.defaultSpace),
+                child: AppVerticalProductShimmer(),
+              ),
+            );
 
-                final widget = AppCloudHelperFunction.checkMultiRecordState(
-                  snapshot: snapshot,
-                  loader: loader,
-                  nothingFound: const Text('No Products Found!..'),
-                  error: const Text('Something went wrong..'),
-                );
+            const emptyWidget = Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSizes.defaultSpace),
+                child: AnimationLoaderWidget(
+                  text: 'No Products Found!..',
+                  animation: AppImages.emptyBoxAnimation,
+                ),
+              ),
+            );
 
-                // Return approprite widget based on snapshot state
-                if (widget != null) return widget;
+            final widget = AppCloudHelperFunction.checkMultiRecordState(
+              snapshot: snapshot,
+              loader: loader,
+              nothingFound: emptyWidget,
+              error: const Center(child: Text('Something went wrong..')),
+            );
 
-                // Products found
-                final products = snapshot.data!;
+            // Return appropriate widget based on snapshot state
+            if (widget != null) return widget;
 
-                return SortableProducts(products: products);
-              },
-            ),
-          ),
+            // Products found
+            final products = snapshot.data!;
+
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSizes.defaultSpace),
+                child: SortableProducts(products: products),
+              ),
+            );
+          },
         ),
       ),
     );
