@@ -1,6 +1,6 @@
 import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
-import 'package:ecom/common/widgets/icons/app_circular_icon.dart';
 import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
+import 'package:ecom/common/widgets/products_cart/favourite_icon.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
@@ -78,12 +78,12 @@ class HorizontalProductCard extends StatelessWidget {
                   ),
 
                   /// Favourite Icon Button
-                  const Positioned(
+                  Positioned(
                     top: 0,
                     right: 0,
-                    child: AppCircularIcon(
-                      icon: Iconsax.heart5,
-                      color: Colors.red,
+                    child: FavouriteIcon(
+                      productId: product?.id ?? '',
+                      product: product,
                     ),
                   ),
                 ],

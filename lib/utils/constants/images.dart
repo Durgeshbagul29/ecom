@@ -22,6 +22,7 @@ class AppImages{
   static const String workHouseDeliveryAnimation = 'assets/animations/warehouse_delivery.json';
   static const String searchLoading = 'assets/animations/search_loading.json';
   static const String bubbleLoading = 'assets/animations/buble_loading.json';
+  static const String emptyBoxAnimation = 'assets/animations/empty_box.json';
 
   // Social Icons
   static const String facebookIcon = 'assets/logo/facebook_logo.png';

@@ -1,6 +1,7 @@
 import 'package:ecom/bindings/general_bindings.dart';
 import 'package:ecom/data/repositories/user/user_repository.dart';
 import 'package:ecom/features/personalization/controllers/user_controller.dart';
+import 'package:ecom/features/shop/controllers/product/favourites_controller.dart';
 import 'package:ecom/navigation_menu.dart';
 import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/exceptions/firebase_exceptions.dart';
@@ -385,6 +386,9 @@ class AuthenticationRepository extends GetxController {
       if (Get.isRegistered<UserController>()) {
         Get.find<UserController>().resetUserState();
       }
+      if (Get.isRegistered<FavouritesController>()) {
+        Get.find<FavouritesController>().resetFavouritesState();
+      }
       if (Get.isRegistered<NavigationController>()) {
         Get.find<NavigationController>().resetIndex();
       }
@@ -505,6 +509,9 @@ class AuthenticationRepository extends GetxController {
       await user.delete();
       if (Get.isRegistered<UserController>()) {
         Get.find<UserController>().resetUserState();
+      }
+      if (Get.isRegistered<FavouritesController>()) {
+        Get.find<FavouritesController>().resetFavouritesState();
       }
       if (Get.isRegistered<NavigationController>()) {
         Get.find<NavigationController>().resetIndex();

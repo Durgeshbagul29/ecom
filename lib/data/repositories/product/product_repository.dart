@@ -226,6 +226,69 @@ class ProductRepository extends GetxController {
     }
   }
 
+  /// Get favourite products from Firestore using document IDs
+  Future<List<ProductModel>> getFavouriteProducts(List<String> productIds) async {
+    try {
+      final uniqueIds = productIds
+          .map((id) => id.trim())
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      if (uniqueIds.isEmpty) return [];
+
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT REPO: GET FAVOURITES REQUEST] ====================',
+        );
+        debugPrint('Product IDs Count: ${uniqueIds.length} | IDs: $uniqueIds');
+      }
+
+      final productsById = <String, ProductModel>{};
+
+      // Query Products in chunks of 30 to respect Firestore's whereIn limit
+      for (var i = 0; i < uniqueIds.length; i += 30) {
+        final end = i + 30 > uniqueIds.length ? uniqueIds.length : i + 30;
+        final chunk = uniqueIds.sublist(i, end);
+
+        final snapshot = await _db
+            .collection('Products')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        for (final doc in snapshot.docs) {
+          productsById[doc.id] = ProductModel.fromSnapshot(doc);
+        }
+      }
+
+      final products = uniqueIds
+          .map((id) => productsById[id])
+          .whereType<ProductModel>()
+          .toList();
+
+      if (kDebugMode) {
+        debugPrint(
+          '==================== [PRODUCT REPO: GET FAVOURITES RESPONSE] ====================',
+        );
+        debugPrint('Fetched Products Count: ${products.length}');
+        debugPrint(
+          '=================================================================================',
+        );
+      }
+
+      return products;
+    } on FirebaseException catch (e) {
+      _logError('FIREBASE ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      _logError('PLATFORM ERROR', 'Code: ${e.code} | Message: ${e.message}');
+      throw AppPlatformException(e.code).message;
+    } catch (e) {
+      _logError('UNEXPECTED ERROR', 'Error: $e');
+      throw 'Something went wrong. Please try again.';
+    }
+  }
+
   /// Get Category or Sub-Category Products
   Future<List<ProductModel>> getProductsForCategory({
     required String categoryId,

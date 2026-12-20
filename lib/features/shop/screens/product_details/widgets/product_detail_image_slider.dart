@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ecom/common/custom_shapes/curved_edges/curved_edges_widget.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
-import 'package:ecom/common/widgets/icons/app_circular_icon.dart';
 import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
+import 'package:ecom/common/widgets/products_cart/favourite_icon.dart';
 import 'package:ecom/features/shop/controllers/product/images_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/constants/colors.dart';
@@ -11,7 +11,6 @@ import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 class ProductImageSlider extends StatelessWidget {
   const ProductImageSlider({super.key, required this.product});
@@ -119,9 +118,14 @@ class ProductImageSlider extends StatelessWidget {
               ),
 
             /// Appbar with Icons
-            const CustomAppBar(
+            CustomAppBar(
               showBackArrow: true,
-              actions: [AppCircularIcon(icon: Iconsax.heart5, color: Colors.red)],
+              actions: [
+                FavouriteIcon(
+                  productId: product.id,
+                  product: product,
+                ),
+              ],
             ),
           ],
         ),

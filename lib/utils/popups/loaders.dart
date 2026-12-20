@@ -118,8 +118,8 @@ class AppLoaders {
       title: message.toString(),
       message: '',
       backgroundColor: isDark
-          ? AppColors.darkerGrey.withValues(alpha: 0.95)
-          : AppColors.grey.withValues(alpha: 0.95),
+          ? AppColors.darkerGrey.withValues(alpha: 0.96)
+          : AppColors.dark.withValues(alpha: 0.95),
       duration: const Duration(seconds: 3),
     );
   }
