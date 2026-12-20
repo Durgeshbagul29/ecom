@@ -28,30 +28,33 @@ class AllProductsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: CustomAppBar(title: Text(title), showBackArrow: true),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.defaultSpace),
-          child: FutureBuilder(
-            future: futureMethod ?? controller.fetchProductsByQuery(query),
-            builder: (context, snapshot) {
-              /// Check the state of the FutureBuilder snapshot
-              const loader = AppVerticalProductShimmer();
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.defaultSpace),
+            child: FutureBuilder(
+              future: futureMethod ?? controller.fetchProductsByQuery(query),
+              builder: (context, snapshot) {
+                /// Check the state of the FutureBuilder snapshot
+                const loader = AppVerticalProductShimmer();
 
-              final widget = AppCloudHelperFunction.checkMultiRecordState(
-                snapshot: snapshot,
-                loader: loader,
-                nothingFound: const Text('No Products Found!..'),
-                error: const Text('Something went wrong..'),
-              );
+                final widget = AppCloudHelperFunction.checkMultiRecordState(
+                  snapshot: snapshot,
+                  loader: loader,
+                  nothingFound: const Text('No Products Found!..'),
+                  error: const Text('Something went wrong..'),
+                );
 
-              // Return approprite widget based on snapshot state
-              if (widget != null) return widget;
+                // Return approprite widget based on snapshot state
+                if (widget != null) return widget;
 
-              // Products found
-              final products = snapshot.data!;
+                // Products found
+                final products = snapshot.data!;
 
-              return SortableProducts(products: products);
-            },
+                return SortableProducts(products: products);
+              },
+            ),
           ),
         ),
       ),
