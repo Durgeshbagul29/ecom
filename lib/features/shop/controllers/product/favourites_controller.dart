@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ecom/data/repositories/product/product_repository.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/loaders.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -119,6 +120,7 @@ class FavouritesController extends GetxController {
       saveFavouritesToStorage();
       AppLoaders.customSnackBar(
         message: 'Product has been added to the Wishlist.',
+        backgroundColor: AppColors.success,
       );
     } else {
       favourites.remove(id);
@@ -127,6 +129,7 @@ class FavouritesController extends GetxController {
       favourites.refresh();
       AppLoaders.customSnackBar(
         message: 'Product has been removed from the Wishlist.',
+        backgroundColor: AppColors.error,
       );
     }
   }

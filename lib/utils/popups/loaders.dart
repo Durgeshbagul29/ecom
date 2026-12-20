@@ -108,7 +108,7 @@ class AppLoaders {
   }
 
   /// Custom SnackBar / Toast
-  static void customSnackBar({required message}) {
+  static void customSnackBar({required message, Color? backgroundColor}) {
     final context = Get.context;
     final isDark =
         context != null ? AppHelperFunctions.isDarkMode(context) : false;
@@ -117,9 +117,10 @@ class AppLoaders {
       icon: const SizedBox.shrink(),
       title: message.toString(),
       message: '',
-      backgroundColor: isDark
-          ? AppColors.darkerGrey.withValues(alpha: 0.96)
-          : AppColors.dark.withValues(alpha: 0.95),
+      backgroundColor: backgroundColor ??
+          (isDark
+              ? AppColors.darkerGrey.withValues(alpha: 0.96)
+              : AppColors.dark.withValues(alpha: 0.95)),
       duration: const Duration(seconds: 3),
     );
   }
