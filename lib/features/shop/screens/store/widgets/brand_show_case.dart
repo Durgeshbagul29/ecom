@@ -22,28 +22,31 @@ class AppBrandShowcase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => Get.to(() => BrandProductsScreen(brand: brand)),
-      child: CircularContainer(
-        shadowBorder: true,
-        backgroundColor: Colors.transparent,
-        borderColor: AppColors.darkGrey,
-        padding: const EdgeInsets.all(AppSizes.md),
-        margin: const EdgeInsets.only(bottom: AppSizes.spaceBtwItems),
-        child: Column(
-          children: [
-            /// Brand with products count
-            BrandCard(showBorder: false, brand: brand),
-            const SizedBox(height: AppSizes.spaceBtwItems),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSizes.spaceBtwItems),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Get.to(() => BrandProductsScreen(brand: brand)),
+        child: CircularContainer(
+          shadowBorder: true,
+          backgroundColor: Colors.transparent,
+          borderColor: AppColors.darkGrey,
+          padding: const EdgeInsets.all(AppSizes.md),
+          child: Column(
+            children: [
+              /// Brand with products count
+              BrandCard(showBorder: false, brand: brand),
+              const SizedBox(height: AppSizes.spaceBtwItems),
 
-            /// Top 3 images of Brand
-            Row(
-              /// Map of all images which is top products
-              children: images
-                  .map((img) => brandTopProductImageWidget(img, context))
-                  .toList(),
-            ),
-          ],
+              /// Top 3 images of Brand
+              Row(
+                /// Map of all images which is top products
+                children: images
+                    .map((img) => brandTopProductImageWidget(img, context))
+                    .toList(),
+              ),
+            ],
+          ),
         ),
       ),
     );
