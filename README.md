@@ -77,8 +77,9 @@ lib/
 └── utils/
 
 👨‍💻 Developed By
+Durgesh Bagul – Software Engineer
 Bsquare Softwares
 Empowering businesses with smart digital solutions.
 
 🌐 Website: https://bsquare-softwares.netlify.app
-✉️ Email: bsquare.bussiness@gmail.com
+✉️ Email: bsquaresoftwaressolutions@gmail.com
