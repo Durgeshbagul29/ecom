@@ -12,18 +12,30 @@ class AppFormatter {
     return NumberFormat.currency(locale: 'en_US', symbol: '\$').format(amount);
   }
 
-  /// Format phone number (basic US style: (123) 456-7890)
+  /// Format phone number in Indian style: +91 98765 43210
   static String formatPhoneNumber(String phoneNumber) {
-    // Assuming a 10-digit US phone number
-    if (phoneNumber.length == 10) {
-      return '(${phoneNumber.substring(0, 3)}) ${phoneNumber.substring(3, 6)} ${phoneNumber.substring(6)}';
+    final trimmed = phoneNumber.trim();
+    if (trimmed.isEmpty) return '';
+
+    final digitsOnly = trimmed.replaceAll(RegExp(r'\D'), '');
+
+    // Standard 10-digit Indian mobile number
+    if (digitsOnly.length == 10) {
+      return '+91 ${digitsOnly.substring(0, 5)} ${digitsOnly.substring(5)}';
     }
-    // If 11 digits (e.g., country code + local number)
-    else if (phoneNumber.length == 11) {
-      return '${phoneNumber.substring(0, 4)} ${phoneNumber.substring(4, 7)} ${phoneNumber.substring(7)}';
+    // 11-digit number with leading 0 (e.g., 09876543210)
+    if (digitsOnly.length == 11 && digitsOnly.startsWith('0')) {
+      final local = digitsOnly.substring(1);
+      return '+91 ${local.substring(0, 5)} ${local.substring(5)}';
     }
-    // Default: return unformatted
-    return phoneNumber;
+    // 12-digit number with Indian country code 91 (e.g., 919876543210 / +91 98765 43210)
+    if (digitsOnly.length == 12 && digitsOnly.startsWith('91')) {
+      final local = digitsOnly.substring(2);
+      return '+91 ${local.substring(0, 5)} ${local.substring(5)}';
+    }
+
+    // Default: return original trimmed value
+    return trimmed;
   }
 
   /// Format an international phone number with country code
