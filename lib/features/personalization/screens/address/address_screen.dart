@@ -1,8 +1,10 @@
 import 'package:ecom/common/widgets/appbar/appbar.dart';
+import 'package:ecom/features/personalization/controllers/address_controller.dart';
 import 'package:ecom/features/personalization/screens/address/add_new_address_screen.dart';
 import 'package:ecom/features/personalization/screens/address/widgets/single_address.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
+import 'package:ecom/utils/helpers/cloud_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -12,11 +14,13 @@ class AddressScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(AddressController());
+
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () => Get.to(() => const AddNewAddressScreen()),
         backgroundColor: AppColors.primary,
-        child: Icon(Iconsax.add, color: AppColors.white),
+        child: const Icon(Iconsax.add, color: AppColors.white),
       ),
       appBar: CustomAppBar(
         showBackArrow: true,
@@ -27,14 +31,31 @@ class AddressScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(AppSizes.defaultSpace),
-          child: Column(children: [
-            SingleAddress(selectedAddress: false),
-            SingleAddress(selectedAddress: true),
-            SingleAddress(selectedAddress: false),
-            SingleAddress(selectedAddress: false),
-            SingleAddress(selectedAddress: false)
-          ]),
+          padding: const EdgeInsets.all(AppSizes.defaultSpace),
+          child: Obx(
+            () => FutureBuilder(
+              key: Key(controller.refreshData.value.toString()),
+              future: controller.getAllUserAddresses(),
+              builder: (context, snapshot) {
+                /// Helper Function: Handle Loader, No Record, OR ERROR Message
+                final response = AppCloudHelperFunction.checkMultiRecordState(
+                  snapshot: snapshot,
+                );
+                if (response != null) return response;
+
+                final addresses = snapshot.data!;
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: addresses.length,
+                  itemBuilder: (_, index) => SingleAddress(
+                    address: addresses[index],
+                    onTap: () => controller.selectAddress(addresses[index]),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
