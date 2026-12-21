@@ -1,4 +1,5 @@
 import 'package:ecom/common/widgets/appbar/appbar.dart';
+import 'package:ecom/common/widgets/shimmers/address_shimmer.dart';
 import 'package:ecom/features/personalization/controllers/address_controller.dart';
 import 'package:ecom/features/personalization/screens/address/add_new_address_screen.dart';
 import 'package:ecom/features/personalization/screens/address/widgets/single_address.dart';
@@ -42,6 +43,7 @@ class AddressScreen extends StatelessWidget {
                   /// Helper Function: Handle Loader, No Record, OR ERROR Message
                   final response = AppCloudHelperFunction.checkMultiRecordState(
                     snapshot: snapshot,
+                    loader: const AppAddressShimmer(),
                   );
                   if (response != null) return response;
 
