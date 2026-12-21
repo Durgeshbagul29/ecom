@@ -48,11 +48,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
-
     return Scaffold(
       appBar: CustomAppBar(
-        showBackArrow: canPop,
         title: Text(
           'Wishlist',
           style: Theme.of(context).textTheme.headlineMedium,
