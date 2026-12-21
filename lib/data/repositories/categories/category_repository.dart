@@ -16,19 +16,25 @@ class CategoryRepository extends GetxController {
   Future<List<CategoryModel>> getAllCategories() async {
     try {
       if (kDebugMode) {
-        debugPrint('==================== [CATEGORY REPO: GET ALL REQUEST] ====================');
+        debugPrint(
+          '==================== [CATEGORY REPO: GET ALL REQUEST] ====================',
+        );
         debugPrint('Collection: Categories');
       }
 
       final snapshot = await _db.collection('Categories').get();
 
       if (kDebugMode) {
-        debugPrint('==================== [CATEGORY REPO: GET ALL RESPONSE] ====================');
+        debugPrint(
+          '==================== [CATEGORY REPO: GET ALL RESPONSE] ====================',
+        );
         debugPrint('Documents Count: ${snapshot.docs.length}');
         for (final doc in snapshot.docs) {
           debugPrint('Doc ID: ${doc.id} | Raw Data: ${doc.data()}');
         }
-        debugPrint('===========================================================================');
+        debugPrint(
+          '===========================================================================',
+        );
       }
 
       final list = snapshot.docs
@@ -37,29 +43,60 @@ class CategoryRepository extends GetxController {
       return list;
     } on FirebaseException catch (e) {
       if (kDebugMode) {
-        debugPrint('==================== [CATEGORY REPO: FIREBASE ERROR] ====================');
+        debugPrint(
+          '==================== [CATEGORY REPO: FIREBASE ERROR] ====================',
+        );
         debugPrint('Code: ${e.code} | Message: ${e.message}');
-        debugPrint('=========================================================================');
+        debugPrint(
+          '=========================================================================',
+        );
       }
       throw AppFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       if (kDebugMode) {
-        debugPrint('==================== [CATEGORY REPO: PLATFORM ERROR] ====================');
+        debugPrint(
+          '==================== [CATEGORY REPO: PLATFORM ERROR] ====================',
+        );
         debugPrint('Code: ${e.code} | Message: ${e.message}');
-        debugPrint('=========================================================================');
+        debugPrint(
+          '=========================================================================',
+        );
       }
       throw AppPlatformException(e.code).message;
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('==================== [CATEGORY REPO: UNEXPECTED ERROR] ====================');
+        debugPrint(
+          '==================== [CATEGORY REPO: UNEXPECTED ERROR] ====================',
+        );
         debugPrint('Error: $e');
-        debugPrint('===========================================================================');
+        debugPrint(
+          '===========================================================================',
+        );
       }
       throw 'Something went wrong. Please try again.';
     }
   }
 
-  /// Get all categories
+  /// Get Sub categories
+  Future<List<CategoryModel>> getSubCategories(String categoryId) async {
+    try {
+      final snapshot = await _db
+          .collection('Categories')
+          .where('ParentId', isEqualTo: categoryId)
+          .get();
+      final result = snapshot.docs
+          .map((e) => CategoryModel.fromSnapshot(e))
+          .toList();
+      return result;
+      
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on PlatformException catch (e) {
+      throw AppPlatformException(e.code).message;
+    } catch (e) {
+      throw 'Something went wrong. Please try again.';
+    }
+  }
 
   /// Upload Categories to the Cloud Firebase
   Future<void> uploadDummyData(List<CategoryModel> categories) async {
