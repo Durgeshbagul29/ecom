@@ -23,100 +23,103 @@ class SubCategoriesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: CustomAppBar(title: Text(catrgory.name), showBackArrow: true),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(AppSizes.defaultSpace),
-          child: Column(
-            children: [
-              /// Banner
-              AppRoundedImage(
-                imageUrl: AppImages.homeBanner4,
-                width: double.infinity,
-                applyImageRadius: true,
-              ),
-              const SizedBox(height: AppSizes.spaceBtwSections),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.all(AppSizes.defaultSpace),
+            child: Column(
+              children: [
+                /// Banner
+                AppRoundedImage(
+                  imageUrl: AppImages.homeBanner4,
+                  width: double.infinity,
+                  applyImageRadius: true,
+                ),
+                const SizedBox(height: AppSizes.spaceBtwSections),
 
-              /// Sub-Categories
-              FutureBuilder(
-                future: controller.getSubCategories(catrgory.id),
-                builder: (context, asyncSnapshot) {
-                  /// Handle Loader, No Record,OR Error Message
-                  const loader = AppHorizontalProductShimmer();
-                  final widget = AppCloudHelperFunction.checkMultiRecordState(
-                    snapshot: asyncSnapshot,
-                    loader: loader,
-                  );
-                  if (widget != null) return widget;
+                /// Sub-Categories
+                FutureBuilder(
+                  future: controller.getSubCategories(catrgory.id),
+                  builder: (context, asyncSnapshot) {
+                    /// Handle Loader, No Record,OR Error Message
+                    const loader = AppHorizontalProductShimmer();
+                    final widget = AppCloudHelperFunction.checkMultiRecordState(
+                      snapshot: asyncSnapshot,
+                      loader: loader,
+                    );
+                    if (widget != null) return widget;
 
-                  // Record Found
-                  final subCategories = asyncSnapshot.data!;
+                    // Record Found
+                    final subCategories = asyncSnapshot.data!;
 
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: subCategories.length,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (_, index) {
-                      final subcategory = subCategories[index];
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: subCategories.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (_, index) {
+                        final subcategory = subCategories[index];
 
-                      return FutureBuilder(
-                        future: controller.getCategoryProducts(
-                          categoryId: subcategory.id,
-                        ),
-                        builder: (context, snapshot) {
-                          /// Handle Loader, No Record,OR Error Message
-                          const loader = AppHorizontalProductShimmer();
-                          final widget =
-                              AppCloudHelperFunction.checkMultiRecordState(
-                                snapshot: snapshot,
-                                loader: loader,
-                              );
-                          if (widget != null) return widget;
+                        return FutureBuilder(
+                          future: controller.getCategoryProducts(
+                            categoryId: subcategory.id,
+                          ),
+                          builder: (context, snapshot) {
+                            /// Handle Loader, No Record,OR Error Message
+                            const loader = AppHorizontalProductShimmer();
+                            final widget =
+                                AppCloudHelperFunction.checkMultiRecordState(
+                                  snapshot: snapshot,
+                                  loader: loader,
+                                );
+                            if (widget != null) return widget;
 
-                          // Products Record Found
-                          final products = snapshot.data!;
+                            // Products Record Found
+                            final products = snapshot.data!;
 
-                          return Column(
-                            children: [
-                              /// Heading
-                              AppSectionHeading(
-                                title: subcategory.name,
-                                onPressed: () => Get.to(
-                                  () => AllProductsScreen(
-                                    title: subcategory.name,
-                                    futureMethod: controller
-                                        .getCategoryProducts(
-                                          categoryId: subcategory.id,
-                                          limit: -1,
-                                        ),
+                            return Column(
+                              children: [
+                                /// Heading
+                                AppSectionHeading(
+                                  title: subcategory.name,
+                                  onPressed: () => Get.to(
+                                    () => AllProductsScreen(
+                                      title: subcategory.name,
+                                      futureMethod: controller
+                                          .getCategoryProducts(
+                                            categoryId: subcategory.id,
+                                            limit: -1,
+                                          ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(
-                                height: AppSizes.spaceBtwItems / 2,
-                              ),
-
-                              /// Horizontal Product Cards
-                              SizedBox(
-                                height: 120,
-                                child: ListView.separated(
-                                  itemCount: products.length,
-                                  scrollDirection: Axis.horizontal,
-                                  separatorBuilder: (_, __) => const SizedBox(
-                                    width: AppSizes.spaceBtwItems,
-                                  ),
-                                  itemBuilder: (context, index) =>
-                                       HorizontalProductCard(product: products[index]),
+                                const SizedBox(
+                                  height: AppSizes.spaceBtwItems / 2,
                                 ),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
+
+                                /// Horizontal Product Cards
+                                SizedBox(
+                                  height: 120,
+                                  child: ListView.separated(
+                                    itemCount: products.length,
+                                    scrollDirection: Axis.horizontal,
+                                    separatorBuilder: (_, __) => const SizedBox(
+                                      width: AppSizes.spaceBtwItems,
+                                    ),
+                                    itemBuilder: (context, index) =>
+                                         HorizontalProductCard(product: products[index]),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
