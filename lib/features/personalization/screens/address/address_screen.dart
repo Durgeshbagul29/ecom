@@ -29,31 +29,34 @@ class AddressScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.defaultSpace),
-          child: Obx(
-            () => FutureBuilder(
-              key: Key(controller.refreshData.value.toString()),
-              future: controller.getAllUserAddresses(),
-              builder: (context, snapshot) {
-                /// Helper Function: Handle Loader, No Record, OR ERROR Message
-                final response = AppCloudHelperFunction.checkMultiRecordState(
-                  snapshot: snapshot,
-                );
-                if (response != null) return response;
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.defaultSpace),
+            child: Obx(
+              () => FutureBuilder(
+                key: Key(controller.refreshData.value.toString()),
+                future: controller.getAllUserAddresses(),
+                builder: (context, snapshot) {
+                  /// Helper Function: Handle Loader, No Record, OR ERROR Message
+                  final response = AppCloudHelperFunction.checkMultiRecordState(
+                    snapshot: snapshot,
+                  );
+                  if (response != null) return response;
 
-                final addresses = snapshot.data!;
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: addresses.length,
-                  itemBuilder: (_, index) => SingleAddress(
-                    address: addresses[index],
-                    onTap: () => controller.selectAddress(addresses[index]),
-                  ),
-                );
-              },
+                  final addresses = snapshot.data!;
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: addresses.length,
+                    itemBuilder: (_, index) => SingleAddress(
+                      address: addresses[index],
+                      onTap: () => controller.selectAddress(addresses[index]),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
