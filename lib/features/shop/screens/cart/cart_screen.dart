@@ -21,9 +21,15 @@ class CartScreen extends StatelessWidget {
         // In separatorBuilder _ means context, __ means index
         child: CartProductItems(),
       ),
-      bottomNavigationBar: Padding(
-        padding: AppPadding.screenNotTopPadding,
-        child: ElevatedButton(onPressed: () => Get.to(() => const CheckoutScreen()), child: Text('Checkout ₹2200.00')),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: AppPadding.screenNotTopPadding,
+          child: ElevatedButton(
+            onPressed: () => Get.to(() => const CheckoutScreen()),
+            child: const Text('Checkout ₹2200.00'),
+          ),
+        ),
       ),
     );
   }
