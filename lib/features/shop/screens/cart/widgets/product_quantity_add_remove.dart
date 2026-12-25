@@ -6,8 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 class ProductQuantityAddRemove extends StatelessWidget {
-  const ProductQuantityAddRemove({super.key});
+  const ProductQuantityAddRemove({
+    super.key,
+    required this.quantity,
+    this.add,
+    this.remove,
+  });
 
+  final int quantity;
+  final VoidCallback? add, remove;
   @override
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
@@ -23,9 +30,15 @@ class ProductQuantityAddRemove extends StatelessWidget {
           size: AppSizes.md,
           color: isDark ? AppColors.white : AppColors.charcoalBlack,
           backgroundColor: isDark ? AppColors.darkerGrey : AppColors.light,
+          onPressed: remove,
         ),
         const SizedBox(width: AppSizes.spaceBtwItems),
-        Text('3', style: Theme.of(context).textTheme.titleSmall),
+
+        /// Quantity Count
+        Text(
+          quantity.toString(),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(width: AppSizes.spaceBtwItems),
 
         /// Add Button
@@ -36,6 +49,7 @@ class ProductQuantityAddRemove extends StatelessWidget {
           size: AppSizes.md,
           color: AppColors.white,
           backgroundColor: AppColors.primary,
+          onPressed: add,
         ),
       ],
     );

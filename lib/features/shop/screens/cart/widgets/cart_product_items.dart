@@ -29,26 +29,32 @@ class CartProductItems extends StatelessWidget {
             children: [
               /// Cart Item
               CartItem(cartItem: item),
-              
+
               if (showAddRemoveButtons)
                 const SizedBox(height: AppSizes.spaceBtwItems),
 
               if (showAddRemoveButtons)
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
                         /// Extra Space
-                        SizedBox(width: 70),
+                        const SizedBox(width: 70),
 
                         /// Add Remove Buttons
-                        ProductQuantityAddRemove(),
+                        ProductQuantityAddRemove(
+                          quantity: item.quantity,
+                          add: () => cartController.addOneToCart(item),
+                          remove: () => cartController.removeOneFromCart(item),
+                        ),
                       ],
                     ),
 
                     /// Product total price
-                    ProductPriceText(price: '499'),
+                    ProductPriceText(
+                      price: (item.price * item.quantity).toStringAsFixed(1),
+                    ),
                   ],
                 ),
             ],
