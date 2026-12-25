@@ -1,6 +1,7 @@
 import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
 import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/products_cart/favourite_icon.dart';
+import 'package:ecom/common/widgets/products_cart/product_add_to_cart_button.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
@@ -13,7 +14,6 @@ import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 class HorizontalProductCard extends StatelessWidget {
   const HorizontalProductCard({super.key, required this.product});
@@ -139,24 +139,7 @@ class HorizontalProductCard extends StatelessWidget {
                         Flexible(child: ProductPriceText(price: priceText)),
 
                         // Add to cart
-                        Container(
-                          decoration: const BoxDecoration(
-                            color: AppColors.dark,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(AppSizes.cardRadiusMd),
-                              bottomRight: Radius.circular(
-                                AppSizes.productImageRadius,
-                              ),
-                            ),
-                          ),
-                          child: const SizedBox(
-                            width: AppSizes.iconLg * 1.2,
-                            height: AppSizes.iconLg * 1.2,
-                            child: Center(
-                              child: Icon(Iconsax.add, color: AppColors.white),
-                            ),
-                          ),
-                        ),
+                        ProductAddToCartButton(product: product),
                       ],
                     ),
                   ],

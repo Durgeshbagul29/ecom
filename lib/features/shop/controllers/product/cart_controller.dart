@@ -28,20 +28,26 @@ class CartController extends GetxController {
       return;
     }
 
+    final isVariableProduct =
+        product.productType == ProductType.variable.name ||
+        product.productType == ProductType.variable.toString();
+
     // Variation Selected ?
-    if (product.productType == ProductType.variable.toString() &&
+    if (isVariableProduct &&
         variationController.selectedVariation.value.id.isEmpty) {
-      AppLoaders.customSnackBar(message: 'Select Quantity');
+      AppLoaders.customSnackBar(message: 'Select Variation');
       return;
     }
 
     // Out of stock status
-    if (product.productType == ProductType.variable.toString()) {
-      AppLoaders.warningSnackBar(
-        message: 'Selected varitiation is out of stock.',
-        title: 'Oh Snap!',
-      );
-      return;
+    if (isVariableProduct) {
+      if (variationController.selectedVariation.value.stock < 1) {
+        AppLoaders.warningSnackBar(
+          message: 'Selected variation is out of stock.',
+          title: 'Oh Snap!',
+        );
+        return;
+      }
     } else {
       if (product.stock < 1) {
         AppLoaders.warningSnackBar(
@@ -81,7 +87,8 @@ class CartController extends GetxController {
 
   /// This function converts a ProductModel to a CartItemModel
   CartItemModel convertToCartItem(ProductModel product, int quantity) {
-    if (product.productType == ProductType.single.toString()) {
+    if (product.productType == ProductType.single.name ||
+        product.productType == ProductType.single.toString()) {
       // Reset Variation in case of single product type.
       variationController.resetSelectedAttributes();
     }

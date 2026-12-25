@@ -19,11 +19,15 @@ class ProductAddToCartButton extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        // If the product have variations then show the product Details for variation selection.
-        // Else and product to the cart.
-        if (product.productType == ProductType.single.toString()) {
-          final cardItem = cartController.convertToCartItem(product, 1);
-          cartController.addOneToCart(cardItem);
+        // If the product is a single product, add it directly to the cart.
+        // Otherwise, open product details for variation selection.
+        final isSingleProduct =
+            product.productType == ProductType.single.name ||
+            product.productType == ProductType.single.toString();
+
+        if (isSingleProduct) {
+          final cartItem = cartController.convertToCartItem(product, 1);
+          cartController.addOneToCart(cartItem);
         } else {
           Get.to(() => ProductDetailsScreen(product: product));
         }
