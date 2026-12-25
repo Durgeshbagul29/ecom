@@ -17,35 +17,35 @@ class ProductAddToCartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cartController = CartController.instance;
 
-    return InkWell(
-      onTap: () {
-        // If the product is a single product, add it directly to the cart.
-        // Otherwise, open product details for variation selection.
-        final isSingleProduct =
-            product.productType == ProductType.single.name ||
-            product.productType == ProductType.single.toString();
+    const buttonBorderRadius = BorderRadius.only(
+      topLeft: Radius.circular(AppSizes.cardRadiusMd),
+      bottomRight: Radius.circular(AppSizes.productImageRadius),
+    );
 
-        if (isSingleProduct) {
-          final cartItem = cartController.convertToCartItem(product, 1);
-          cartController.addOneToCart(cartItem);
-        } else {
-          Get.to(() => ProductDetailsScreen(product: product));
-        }
-      },
-      child: Obx(() {
-        final productQuantityInCart = cartController.getProductQuantityInCart(
-          product.id,
-        );
-        return Container(
-          decoration: BoxDecoration(
-            color: productQuantityInCart > 0
-                ? AppColors.primary
-                : AppColors.dark,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(AppSizes.cardRadiusMd),
-              bottomRight: Radius.circular(AppSizes.productImageRadius),
-            ),
-          ),
+    return Obx(() {
+      final productQuantityInCart = cartController.getProductQuantityInCart(
+        product.id,
+      );
+      return Material(
+        color: productQuantityInCart > 0 ? AppColors.primary : AppColors.dark,
+        borderRadius: buttonBorderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: buttonBorderRadius,
+          onTap: () {
+            // If the product is a single product, add it directly to the cart.
+            // Otherwise, open product details for variation selection.
+            final isSingleProduct =
+                product.productType == ProductType.single.name ||
+                product.productType == ProductType.single.toString();
+
+            if (isSingleProduct) {
+              final cartItem = cartController.convertToCartItem(product, 1);
+              cartController.addOneToCart(cartItem);
+            } else {
+              Get.to(() => ProductDetailsScreen(product: product));
+            }
+          },
           child: SizedBox(
             width: AppSizes.iconLg * 1.2,
             height: AppSizes.iconLg * 1.2,
@@ -60,8 +60,8 @@ class ProductAddToCartButton extends StatelessWidget {
                   : const Icon(Iconsax.add, color: AppColors.white),
             ),
           ),
-        );
-      }),
-    );
+        ),
+      );
+    });
   }
 }
