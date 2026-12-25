@@ -22,40 +22,89 @@ class CartController extends GetxController {
     loadCartItems();
   }
 
-  /// Increment quantity for the current product in product details
-  void incrementProductQuantity(ProductModel product) {
-    final isVariableProduct =
-        product.productType == ProductType.variable.name ||
+  bool _isVariableProduct(ProductModel product) {
+    return product.productType == ProductType.variable.name ||
         product.productType == ProductType.variable.toString();
+  }
 
-    if (isVariableProduct &&
+  bool _isSingleProduct(ProductModel product) {
+    return product.productType == ProductType.single.name ||
+        product.productType == ProductType.single.toString();
+  }
+
+  int _findCartItemIndex(String productId, String variationId) {
+    return cartItems.indexWhere(
+      (cartItem) =>
+          cartItem.productId == productId &&
+          cartItem.variationId == variationId,
+    );
+  }
+
+  bool _validateStockAndVariation(
+    ProductModel product, {
+    required int quantity,
+    required bool requireLessThanStock,
+    String variationMessage = 'Please select a product variation first.',
+  }) {
+    final isVariable = _isVariableProduct(product);
+
+    if (isVariable &&
         variationController.selectedVariation.value.id.isEmpty) {
       AppLoaders.warningSnackBar(
         title: 'Select Variation',
-        message: 'Please select a product variation first.',
+        message: variationMessage,
       );
-      return;
+      return false;
     }
 
-    final availableStock = isVariableProduct
+    final availableStock = isVariable
         ? variationController.selectedVariation.value.stock
         : product.stock;
 
     if (availableStock < 1) {
       AppLoaders.warningSnackBar(
         title: 'Oh Snap!',
-        message: isVariableProduct
+        message: isVariable
             ? 'Selected variation is out of stock.'
             : 'Selected product is out of stock.',
       );
-      return;
+      return false;
     }
 
-    if (productQuantityInCart.value >= availableStock) {
+    final limitReached = requireLessThanStock
+        ? quantity >= availableStock
+        : quantity > availableStock;
+
+    if (limitReached) {
       AppLoaders.warningSnackBar(
         title: 'Stock Limit Reached',
         message: 'Only $availableStock item(s) available in stock.',
       );
+      return false;
+    }
+
+    return true;
+  }
+
+  void _showAddedToCartSnackBar({
+    required bool isUpdate,
+    required int quantity,
+  }) {
+    AppLoaders.customSnackBar(
+      message: isUpdate
+          ? 'Cart quantity updated to $quantity.'
+          : 'Product has been added to the Cart.',
+      backgroundColor: AppColors.success,
+    );
+  }
+
+  /// Increment quantity for the current product in product details
+  void incrementProductQuantity(ProductModel product) {
+    if (!_validateStockAndVariation(
+      product,
+      quantity: productQuantityInCart.value,
+      requireLessThanStock: true,
+    )) {
       return;
     }
 
@@ -80,40 +129,13 @@ class CartController extends GetxController {
       return;
     }
 
-    final isVariableProduct =
-        product.productType == ProductType.variable.name ||
-        product.productType == ProductType.variable.toString();
-
-    // Variation Selected ?
-    if (isVariableProduct &&
-        variationController.selectedVariation.value.id.isEmpty) {
-      AppLoaders.warningSnackBar(
-        title: 'Select Variation',
-        message: 'Please select a product variation before adding to cart.',
-      );
-      return;
-    }
-
-    // Out of stock & stock limit status
-    final availableStock = isVariableProduct
-        ? variationController.selectedVariation.value.stock
-        : product.stock;
-
-    if (availableStock < 1) {
-      AppLoaders.warningSnackBar(
-        title: 'Oh Snap!',
-        message: isVariableProduct
-            ? 'Selected variation is out of stock.'
-            : 'Selected product is out of stock.',
-      );
-      return;
-    }
-
-    if (productQuantityInCart.value > availableStock) {
-      AppLoaders.warningSnackBar(
-        title: 'Stock Limit Reached',
-        message: 'Only $availableStock item(s) available in stock.',
-      );
+    // Variation & stock checks
+    if (!_validateStockAndVariation(
+      product,
+      quantity: productQuantityInCart.value,
+      requireLessThanStock: false,
+      variationMessage: 'Please select a product variation before adding to cart.',
+    )) {
       return;
     }
 
@@ -124,10 +146,9 @@ class CartController extends GetxController {
     );
 
     // Check if item already exist
-    final existingCartItemIndex = cartItems.indexWhere(
-      (cartItem) =>
-          cartItem.productId == selectedcartItem.productId &&
-          cartItem.variationId == selectedcartItem.variationId,
+    final existingCartItemIndex = _findCartItemIndex(
+      selectedcartItem.productId,
+      selectedcartItem.variationId,
     );
 
     final isUpdate = existingCartItemIndex >= 0;
@@ -142,18 +163,15 @@ class CartController extends GetxController {
     // Update the cart
     updateCart();
 
-    AppLoaders.customSnackBar(
-      message: isUpdate
-          ? 'Cart quantity updated to ${selectedcartItem.quantity}.'
-          : 'Product has been added to the Cart.',
-      backgroundColor: AppColors.success,
+    _showAddedToCartSnackBar(
+      isUpdate: isUpdate,
+      quantity: selectedcartItem.quantity,
     );
-  }  
+  }
 
   /// This function converts a ProductModel to a CartItemModel
   CartItemModel convertToCartItem(ProductModel product, int quantity) {
-    if (product.productType == ProductType.single.name ||
-        product.productType == ProductType.single.toString()) {
+    if (_isSingleProduct(product)) {
       // Reset Variation in case of single product type.
       variationController.resetSelectedAttributes();
     }
@@ -182,42 +200,27 @@ class CartController extends GetxController {
 
   /// Add a single (non-variable) product directly from a product card
   void addSingleProductToCart(ProductModel product) {
-    if (product.stock < 1) {
-      AppLoaders.warningSnackBar(
-        title: 'Oh Snap!',
-        message: 'Selected product is out of stock.',
-      );
-      return;
-    }
-
     final currentQty = getProductQuantityInCart(product.id);
-    if (currentQty >= product.stock) {
-      AppLoaders.warningSnackBar(
-        title: 'Stock Limit Reached',
-        message: 'Only ${product.stock} item(s) available in stock.',
-      );
+    if (!_validateStockAndVariation(
+      product,
+      quantity: currentQty,
+      requireLessThanStock: true,
+    )) {
       return;
     }
 
     final cartItem = convertToCartItem(product, 1);
-    final isUpdate = currentQty > 0;
     addOneToCart(cartItem);
 
-    AppLoaders.customSnackBar(
-      message: isUpdate
-          ? 'Cart quantity updated to ${currentQty + 1}.'
-          : 'Product has been added to the Cart.',
-      backgroundColor: AppColors.success,
+    _showAddedToCartSnackBar(
+      isUpdate: currentQty > 0,
+      quantity: currentQty + 1,
     );
   }
 
   /// Add one item to cart
   void addOneToCart(CartItemModel item) {
-    int index = cartItems.indexWhere(
-      (cartItem) =>
-          cartItem.productId == item.productId &&
-          cartItem.variationId == item.variationId,
-    );
+    final index = _findCartItemIndex(item.productId, item.variationId);
 
     if (index >= 0) {
       cartItems[index].quantity += 1;
@@ -230,22 +233,21 @@ class CartController extends GetxController {
 
   /// Remove one item from cart
   void removeOneFromCart(CartItemModel item) {
-    int index = cartItems.indexWhere(
-      (cartItem) =>
-          cartItem.productId == item.productId &&
-          cartItem.variationId == item.variationId,
-    );
+    final index = _findCartItemIndex(item.productId, item.variationId);
 
     if (index >= 0) {
       if (cartItems[index].quantity > 1) {
         cartItems[index].quantity -= 1;
+        updateCart();
       } else {
         // Show dialog before completely removing
-        cartItems[index].quantity == 1
-            ? removeFromCartDialog(index)
-            : cartItems.removeAt(index);
+        if (cartItems[index].quantity == 1) {
+          removeFromCartDialog(index);
+        } else {
+          cartItems.removeAt(index);
+          updateCart();
+        }
       }
-      updateCart();
     }
   }
 
@@ -329,8 +331,7 @@ class CartController extends GetxController {
   void updateAlreadyAddedProductCount(ProductModel product) {
     // If product has no variations then calculate cartEntries and display total number.
     // Else make default entries to 0 and show cartEntries when variation is selected.
-    if (product.productType == ProductType.single.name ||
-        product.productType == ProductType.single.toString()) {
+    if (_isSingleProduct(product)) {
       productQuantityInCart.value = getProductQuantityInCart(product.id);
     } else {
       // Get selected Variation if any...
