@@ -37,24 +37,31 @@ class CartScreen extends StatelessWidget {
         } else {
           return SingleChildScrollView(
             child: Padding(
-                  padding: const EdgeInsets.all(AppSizes.defaultSpace),
-            
-                  child: CartProductItems(),
-                ),
+              padding: const EdgeInsets.all(AppSizes.defaultSpace),
+
+              /// Items in cart
+              child: CartProductItems(),
+            ),
           );
         }
       }),
 
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: AppPadding.screenNotTopPadding,
-          child: ElevatedButton(
-            onPressed: () => Get.to(() => const CheckoutScreen()),
-            child: const Text('Checkout ₹2200.00'),
-          ),
-        ),
-      ),
+      bottomNavigationBar: cartController.cartItems.isEmpty
+          ? const SizedBox()
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: AppPadding.screenNotTopPadding,
+                child: ElevatedButton(
+                  onPressed: () => Get.to(() => const CheckoutScreen()),
+                  child: Obx(
+                    () => Text(
+                      'Checkout ₹ ${cartController.totalcartPrice.value}',
+                    ),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
