@@ -40,8 +40,7 @@ class ProductAddToCartButton extends StatelessWidget {
                 product.productType == ProductType.single.toString();
 
             if (isSingleProduct) {
-              final cartItem = cartController.convertToCartItem(product, 1);
-              cartController.addOneToCart(cartItem);
+              cartController.addSingleProductToCart(product);
             } else {
               Get.to(() => ProductDetailsScreen(product: product));
             }

@@ -1,11 +1,9 @@
 import 'package:ecom/common/widgets/icons/app_circular_icon.dart';
-import 'package:ecom/features/shop/controllers/product/product_controller.dart';
-import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
+import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
-import 'package:ecom/utils/popups/loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -18,14 +16,8 @@ class BottomAddToCart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
-    final variationController = Get.isRegistered<VariationController>()
-        ? VariationController.instance
-        : Get.put(VariationController());
-    final productController = Get.isRegistered<ProductController>()
-        ? ProductController.instance
-        : Get.put(ProductController());
-
-    final isVariable = !productController.isSingleProduct(product);
+    final cartController = CartController.instance;
+    cartController.updateAlreadyAddedProductCount(product);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -42,74 +34,45 @@ class BottomAddToCart extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Obx(() {
-          final selectedVariation = variationController.selectedVariation.value;
-          final hasSelectedVariation = selectedVariation.id.isNotEmpty;
-          final availableStock = isVariable && hasSelectedVariation
-              ? selectedVariation.stock
-              : product.stock;
-          final quantity = variationController.quantity.value;
-
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
+                  /// Minus Button
                   AppCircularIcon(
                     icon: Iconsax.minus,
-                    backgroundColor: quantity > 1
+                    backgroundColor: cartController.productQuantityInCart.value > 0
                         ? AppColors.darkGrey
                         : AppColors.grey,
                     width: 40,
                     height: 40,
                     color: AppColors.white,
-                    onPressed: quantity > 1
-                        ? variationController.decrementQuantity
-                        : null,
+                    onPressed: cartController.decrementProductQuantity,
                   ),
                   const SizedBox(width: AppSizes.spaceBtwItems),
+
+                  /// Quantity Counter
                   Text(
-                    '$quantity',
+                    cartController.productQuantityInCart.value.toString(),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(width: AppSizes.spaceBtwItems),
+
+                  /// Add Button
                   AppCircularIcon(
                     icon: Iconsax.add,
-                    backgroundColor: availableStock > quantity
-                        ? AppColors.black
-                        : AppColors.grey,
+                    backgroundColor: AppColors.black,
                     width: 40,
                     height: 40,
                     color: AppColors.white,
-                    onPressed: availableStock > quantity
-                        ? () => variationController.incrementQuantity(
-                              availableStock,
-                            )
-                        : null,
+                    onPressed: () =>
+                        cartController.incrementProductQuantity(product),
                   ),
                 ],
               ),
               ElevatedButton(
-                onPressed: () {
-                  if (isVariable && !hasSelectedVariation) {
-                    AppLoaders.warningSnackBar(
-                      title: 'Select Variation',
-                      message:
-                          'Please select product options before adding to cart.',
-                    );
-                    return;
-                  }
-                  if (availableStock <= 0) {
-                    AppLoaders.warningSnackBar(
-                      title: 'Out of Stock',
-                      message: 'This product is currently out of stock.',
-                    );
-                    return;
-                  }
-                  AppLoaders.successSnackBar(
-                    title: 'Added to Cart',
-                    message: '$quantity × ${product.title} added to your cart.',
-                  );
-                },
+                onPressed: () => cartController.addToCart(product),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.all(AppSizes.md),
                   backgroundColor: AppColors.black,

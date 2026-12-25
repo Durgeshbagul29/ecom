@@ -62,88 +62,96 @@ class ProductDetailsScreen extends StatelessWidget {
                         /// Product Image
                         ProductImageSlider(product: product),
 
-            /// Product Details
-            Padding(
-              padding: const EdgeInsets.only(
-                right: AppSizes.defaultSpace,
-                left: AppSizes.defaultSpace,
-                bottom: AppSizes.defaultSpace,
-              ),
-              child: Column(
-                children: [
-                  /// Rating and Share
-                  const ProductRatingShare(),
+                        /// Product Details
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            right: AppSizes.defaultSpace,
+                            left: AppSizes.defaultSpace,
+                            bottom: AppSizes.defaultSpace,
+                          ),
+                          child: Column(
+                            children: [
+                              /// Rating and Share
+                              const ProductRatingShare(),
 
-                  /// Product Meta Data Price and Title
-                  ProductMetaData(product: product),
+                              /// Product Meta Data Price and Title
+                              ProductMetaData(product: product),
 
-                  /// Attributes
-                  if (product.productType == ProductType.variable.name ||
-                      product.productType == ProductType.variable.toString())
-                    ProductAttributes(product: product),
-                  const SizedBox(height: AppSizes.spaceBtwItems),
+                              /// Attributes
+                              if (product.productType ==
+                                      ProductType.variable.name ||
+                                  product.productType ==
+                                      ProductType.variable.toString())
+                                ProductAttributes(product: product),
+                              const SizedBox(height: AppSizes.spaceBtwItems),
 
-                  /// Checkout Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Get.to(() => const CheckoutScreen()),
-                      child: const Text('Checkout'),
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.spaceBtwSections),
+                              /// Checkout Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: () =>
+                                      Get.to(() => const CheckoutScreen()),
+                                  child: const Text('Checkout'),
+                                ),
+                              ),
+                              const SizedBox(height: AppSizes.spaceBtwSections),
 
-                  /// Description
-                  const AppSectionHeading(
-                    title: 'Description',
-                    showActionButton: false,
-                  ),
-                  const SizedBox(height: AppSizes.spaceBtwItems),
-                  ReadMoreText(
-                    (product.description != null &&
-                            product.description!.isNotEmpty)
-                        ? product.description!
-                        : 'No description available.',
-                    trimLines: 2,
-                    trimMode: TrimMode.Line,
-                    trimCollapsedText: 'Show more',
-                    trimExpandedText: 'Less',
-                    moreStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    lessStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                              /// Description
+                              const AppSectionHeading(
+                                title: 'Description',
+                                showActionButton: false,
+                              ),
+                              const SizedBox(height: AppSizes.spaceBtwItems),
+                              ReadMoreText(
+                                (product.description != null &&
+                                        product.description!.isNotEmpty)
+                                    ? product.description!
+                                    : 'No description available.',
+                                trimLines: 2,
+                                trimMode: TrimMode.Line,
+                                trimCollapsedText: 'Show more',
+                                trimExpandedText: 'Less',
+                                moreStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                lessStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
 
-                  /// Reviews
-                  const Divider(),
-                  const SizedBox(height: AppSizes.spaceBtwItems),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const AppSectionHeading(
-                        title: 'Reviews (25)',
-                        showActionButton: false,
-                      ),
-                      IconButton(
-                        onPressed: () =>
-                            Get.to(() => const ProductReviewsScreen()),
-                        icon: const Icon(Iconsax.arrow_right_3, size: 18),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.spaceBtwSections),
-                ],
-              ),
-            ),
-                        ],
-                      ),
+                              /// Reviews
+                              const Divider(),
+                              const SizedBox(height: AppSizes.spaceBtwItems),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const AppSectionHeading(
+                                    title: 'Reviews (25)',
+                                    showActionButton: false,
+                                  ),
+                                  IconButton(
+                                    onPressed: () => Get.to(
+                                      () => const ProductReviewsScreen(),
+                                    ),
+                                    icon: const Icon(
+                                      Iconsax.arrow_right_3,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSizes.spaceBtwSections),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
+              ),
             ),
           ],
         ),
