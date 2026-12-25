@@ -6,6 +6,7 @@ import 'package:ecom/common/widgets/list_tiles/user_profile_tile.dart';
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/data/dummy/dummy_data_seeder.dart';
 import 'package:ecom/features/personalization/screens/address/address_screen.dart';
+import 'package:ecom/features/shop/screens/cart/cart_screen.dart';
 import 'package:ecom/features/shop/screens/order/order_screen.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
@@ -47,8 +48,8 @@ class AccountScreen extends StatelessWidget {
                 const SizedBox(height: AppSizes.spaceBtwItems),
 
                 SettingsMenuTitle(icon: Iconsax.safe_home, title: 'My Addresses',subTitle: 'Set shopping delivery address', onTap: () => Get.to(() => AddressScreen())),
-                SettingsMenuTitle(icon: Iconsax.shopping_cart, title: 'My Cart',subTitle: 'Add, remove products and move to checkout', onTap: () => Get.to(() => OrderScreen())),
-                SettingsMenuTitle(icon: Iconsax.bag_tick, title: 'My Orders',subTitle: 'In-progress and Completed Orders', onTap: () {}),
+                SettingsMenuTitle(icon: Iconsax.shopping_cart, title: 'My Cart',subTitle: 'Add, remove products and move to checkout', onTap: () => Get.to(() => const CartScreen())),
+                SettingsMenuTitle(icon: Iconsax.bag_tick, title: 'My Orders',subTitle: 'In-progress and Completed Orders', onTap: () => Get.to(() => const OrderScreen())),
                 SettingsMenuTitle(icon: Iconsax.bank, title: 'Bank Account',subTitle: 'Withdraw balance to registered bank account', onTap: () {}),
                 SettingsMenuTitle(icon: Iconsax.discount_shape, title: 'My Coupons',subTitle: 'List of all the discounted coupons', onTap: () {}),
                 SettingsMenuTitle(icon: Iconsax.notification, title: 'Notifications',subTitle: 'Set any kind of notifications message', onTap: () {}),
