@@ -1,4 +1,6 @@
 import 'package:ecom/data/repositories/user/user_repository.dart';
+import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
+import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
 import 'package:ecom/utils/helpers/network_manager.dart';
 import 'package:get/get.dart';
 
@@ -11,6 +13,12 @@ class GeneralBindings extends Bindings {
     }
     if (!Get.isRegistered<UserRepository>()) {
       Get.put<UserRepository>(UserRepository(), permanent: true);
+    }
+    if (!Get.isRegistered<VariationController>()) {
+      Get.put<VariationController>(VariationController(), permanent: true);
+    }
+    if (!Get.isRegistered<CartController>()) {
+      Get.put<CartController>(CartController(), permanent: true);
     }
   }
 }

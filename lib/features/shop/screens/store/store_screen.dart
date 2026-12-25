@@ -31,46 +31,6 @@ class StoreScreen extends StatelessWidget {
     return Obx(() {
       final categories = categoryController.featuredCategories;
 
-      if (categoryController.isLoading.value && categories.isEmpty) {
-        return Scaffold(
-          appBar: canPop
-              ? CustomAppBar(
-                  showBackArrow: true,
-                  title: Text(
-                    'Store',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                )
-              : null,
-          body: SafeArea(
-            top: !canPop,
-            child: const Center(child: CircularProgressIndicator()),
-          ),
-        );
-      }
-
-      if (categories.isEmpty) {
-        return Scaffold(
-          appBar: CustomAppBar(
-            showBackArrow: canPop,
-            title: Text(
-              'Store',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            actions: [
-              MyCartCounterIcon(
-                iconColor: Theme.of(context).primaryColor,
-                onPressed: () {},
-              ),
-            ],
-          ),
-          body: const SafeArea(
-            top: false,
-            child: Center(child: Text('No Categories Found!')),
-          ),
-        );
-      }
-
       return DefaultTabController(
         key: ValueKey(categories.length),
         length: categories.length,
@@ -82,10 +42,7 @@ class StoreScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             actions: [
-              MyCartCounterIcon(
-                iconColor: Theme.of(context).primaryColor,
-                onPressed: () {},
-              ),
+              MyCartCounterIcon(iconColor: Theme.of(context).primaryColor),
             ],
           ),
           body: SafeArea(
@@ -130,22 +87,30 @@ class StoreScreen extends StatelessWidget {
                           /// Grid Layout of Brands
                           Obx(() {
                             if (brandController.isLoading.value) return const AppBrandsShimmer();
-
+                            
                             if (brandController.feacturedBrands.isEmpty) {
-                              return Center(child: Text('No Data Found!', style: Theme.of(context).textTheme.bodyMedium!.apply(color: Colors.white)));
+                              return Center(
+                                child: Text(
+                                  'No Data Found!',
+                                  style: Theme.of(context).textTheme.bodyMedium!
+                                      .apply(color: Colors.white),
+                                ),
+                              );
                             }
-
 
                             return AppGridlayout(
                               itemCount: brandController.feacturedBrands.length,
                               mainAxisExtent: 70,
                               itemBuilder: (_, index) {
-                                final brands = brandController.feacturedBrands[index];    
-                                
+                                final brands =
+                                    brandController.feacturedBrands[index];
+
                                 return BrandCard(
                                   showBorder: true,
-                                  onTap: () =>
-                                      Get.to(() => BrandProductsScreen(brand: brands)), brand: brands,
+                                  onTap: () => Get.to(
+                                    () => BrandProductsScreen(brand: brands),
+                                  ),
+                                  brand: brands,
                                 );
                               },
                             );

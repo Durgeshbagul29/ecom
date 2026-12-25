@@ -41,11 +41,7 @@ class AppRoutes {
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 200),
     ),
-    GetPage<dynamic>(
-      name: home,
-      page: () => const HomeScreen(),
-      opaque: true,
-    ),
+    GetPage<dynamic>(name: home, page: () => const HomeScreen(), opaque: true),
     GetPage<dynamic>(
       name: store,
       page: () => const StoreScreen(),
@@ -56,11 +52,7 @@ class AppRoutes {
       page: () => const AllProductsScreen(title: 'All Products'),
       opaque: true,
     ),
-    GetPage<dynamic>(
-      name: cart,
-      page: () => const CartScreen(),
-      opaque: true,
-    ),
+    GetPage<dynamic>(name: cart, page: () => const CartScreen(), opaque: true),
     GetPage<dynamic>(
       name: wishlist,
       page: () => const WishlistScreen(),

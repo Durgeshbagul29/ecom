@@ -2,6 +2,7 @@ import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
 import 'package:ecom/common/styles/shadows.dart';
 import 'package:ecom/common/widgets/images_design/app_rounded_image.dart';
 import 'package:ecom/common/widgets/products_cart/favourite_icon.dart';
+import 'package:ecom/common/widgets/products_cart/product_add_to_cart_button.dart';
 import 'package:ecom/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:ecom/common/widgets/texts/product_price_text.dart';
 import 'package:ecom/common/widgets/texts/product_title_text.dart';
@@ -14,7 +15,6 @@ import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 class VerticalProductCard extends StatelessWidget {
   const VerticalProductCard({super.key, this.product});
@@ -29,14 +29,14 @@ class VerticalProductCard extends StatelessWidget {
     final salePercentage = product != null
         ? controller.calculateSalePercentage(product!.price, product!.salePrice)
         : '0';
-    final priceText =
-        product != null ? controller.getProductPrice(product!) : '100';
+    final priceText = product != null
+        ? controller.getProductPrice(product!)
+        : '100';
     // Dark Mode Variable
     final isDark = AppHelperFunctions.isDarkMode(context);
-    final imageUrl =
-        (product != null && product!.thumbnail.isNotEmpty)
-            ? product!.thumbnail
-            : AppImages.noProductImage;
+    final imageUrl = (product != null && product!.thumbnail.isNotEmpty)
+        ? product!.thumbnail
+        : AppImages.noProductImage;
     final isNetworkImage = imageUrl.startsWith('http');
 
     /// Product Container with side padding, color, edges, radius and shadow
@@ -79,17 +79,18 @@ class VerticalProductCard extends StatelessWidget {
                       top: 12,
                       child: CircularContainer(
                         radius: AppSizes.sm,
-                        backgroundColor: AppColors.yellow.withValues(alpha: 0.8),
+                        backgroundColor: AppColors.yellow.withValues(
+                          alpha: 0.8,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSizes.sm,
                           vertical: AppSizes.xs,
                         ),
                         child: Text(
                           '$salePercentage%',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .apply(color: AppColors.secondary),
+                          style: Theme.of(context).textTheme.labelLarge!.apply(
+                            color: AppColors.secondary,
+                          ),
                         ),
                       ),
                     ),
@@ -142,19 +143,12 @@ class VerticalProductCard extends StatelessWidget {
                   child: ProductPriceText(price: priceText),
                 ),
 
-                Container(
-                  decoration: const BoxDecoration(
-                      color: AppColors.dark,
-                      borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(AppSizes.cardRadiusMd),
-                          bottomRight: Radius.circular(AppSizes.productImageRadius)
-                      )
-                  ),
-                  child: const SizedBox(width: AppSizes.iconLg * 1.2, height: AppSizes.iconLg * 1.2,
-                      child: Center(child: Icon(Iconsax.add, color: AppColors.white))),
-                )
+                // Add Button
+                ProductAddToCartButton(
+                  product: product ?? ProductModel.empty(),
+                ),
               ],
-            )
+            ),
           ],
         ),
       ),

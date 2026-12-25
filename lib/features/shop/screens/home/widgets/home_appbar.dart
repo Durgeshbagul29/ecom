@@ -51,7 +51,7 @@ class HomeAppBar extends StatelessWidget {
           }),
         ],
       ),
-      actions: [MyCartCounterIcon(onPressed: () {}, iconColor: AppColors.white)],
+      actions: [MyCartCounterIcon(iconColor: AppColors.white)],
     );
   }
 }
