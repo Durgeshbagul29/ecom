@@ -1,6 +1,7 @@
 import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
 import 'package:ecom/features/shop/models/cart_item_model.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
+import 'package:ecom/features/shop/screens/cart/widgets/remove_cart_item_dialog.dart';
 import 'package:ecom/utils/constants/enums.dart';
 import 'package:ecom/utils/local_storage/storage_utility.dart';
 import 'package:ecom/utils/popups/loaders.dart';
@@ -155,17 +156,18 @@ class CartController extends GetxController {
 
   /// Show confirmation dialog before removing item from cart
   void removeFromCartDialog(int index) {
-    Get.defaultDialog(
-      title: 'Remove Product',
-      middleText: 'Are you sure you want to remove this product?',
+    if (index < 0 || index >= cartItems.length) return;
+    final item = cartItems[index];
+
+    RemoveCartItemDialog.show(
+      item: item,
       onConfirm: () {
-        // Remove the item from the cart
-        cartItems.removeAt(index);
-        updateCart();
-        AppLoaders.customSnackBar(message: 'Product removed from the Cart.');
-        Get.back();
+        if (index >= 0 && index < cartItems.length) {
+          cartItems.removeAt(index);
+          updateCart();
+          AppLoaders.customSnackBar(message: 'Product removed from the Cart.');
+        }
       },
-      onCancel: () => Get.back(),
     );
   }
 
