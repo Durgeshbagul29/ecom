@@ -2,6 +2,7 @@ import 'package:ecom/features/shop/controllers/product/images_controller.dart';
 import 'package:ecom/features/shop/controllers/product/product_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/features/shop/models/product_variation_model.dart';
+import 'package:ecom/utils/constants/enums.dart';
 import 'package:get/get.dart';
 
 class VariationController extends GetxController {
@@ -22,6 +23,36 @@ class VariationController extends GetxController {
     _currentProductId = product.id;
     resetSelectedAttributes();
     quantity.value = 1;
+
+    _selectDefaultVariation(product);
+  }
+
+  /// Auto-select a default variation for variable products only (preferring in-stock).
+  void _selectDefaultVariation(ProductModel product) {
+    final isVariable =
+        product.productType == ProductType.variable.name ||
+        product.productType == ProductType.variable.toString();
+    if (!isVariable) return;
+
+    final validVariations = (product.productVariations ?? [])
+        .where((variation) => variation.id.isNotEmpty)
+        .toList();
+    if (validVariations.isEmpty) return;
+
+    final defaultVariation = validVariations.firstWhere(
+      (variation) => variation.stock > 0,
+      orElse: () => validVariations.first,
+    );
+
+    selectedAttributes.assignAll(defaultVariation.attributeValues);
+    selectedVariation.value = defaultVariation;
+    getProductVariationStockStatus();
+
+    if (defaultVariation.image.isNotEmpty &&
+        Get.isRegistered<ImagesController>()) {
+      ImagesController.instance.selectedProductImage.value =
+          defaultVariation.image;
+    }
   }
 
   /// Select Attribute and Variation

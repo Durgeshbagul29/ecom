@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/profile_image_viewer/widgets/zoomable_image_view.dart';
 import 'package:ecom/common/widgets/system_ui/app_system_ui_overlay.dart';
+import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
 import 'package:ecom/features/shop/models/product_model.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
@@ -41,8 +42,18 @@ class ImagesController extends GetxController {
       );
     }
 
-    // Assign first available image as Selected Image
-    selectedProductImage.value = images.isNotEmpty ? images.first : '';
+    // Assign selected variation image if available, otherwise first image
+    final selectedVariation = Get.isRegistered<VariationController>()
+        ? VariationController.instance.selectedVariation.value
+        : null;
+    if (selectedVariation != null &&
+        selectedVariation.id.isNotEmpty &&
+        selectedVariation.image.isNotEmpty &&
+        images.contains(selectedVariation.image)) {
+      selectedProductImage.value = selectedVariation.image;
+    } else {
+      selectedProductImage.value = images.isNotEmpty ? images.first : '';
+    }
 
     productImages
       ..clear()
