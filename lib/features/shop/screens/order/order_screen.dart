@@ -9,11 +9,21 @@ class OrderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: Text('My Orders', style: Theme.of(context).textTheme.headlineSmall), showBackArrow: true),
-      body: Padding(padding: EdgeInsets.all(AppSizes.defaultSpace),
+      appBar: CustomAppBar(
+        title: Text(
+          'My Orders',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        showBackArrow: true,
+      ),
+      body: const SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.defaultSpace),
 
-        /// My Orders
-        child: OrderList(),
+          /// My Orders
+          child: OrderList(),
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ class OrderList extends StatelessWidget {
     final isDark = AppHelperFunctions.isDarkMode(context);
 
     return ListView.separated(
+      padding: const EdgeInsets.only(bottom: AppSizes.defaultSpace),
       separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceBtwItems),
       itemCount: 7,
       itemBuilder: (_, index) => CircularContainer(
