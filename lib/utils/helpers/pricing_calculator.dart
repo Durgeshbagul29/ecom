@@ -46,7 +46,7 @@ class AppPricingCalculator {
       case "uk":
         return 8.0;
       case "in":
-        return 3.0;
+        return 50.0; // ₹50 shipping cost
       default:
         return 10.0;
     }
