@@ -104,6 +104,11 @@ class AppImages{
   static const String homeBanner5 = 'assets/banners/5.webp';
   static const String homeBanner6 = 'assets/banners/6.webp';
 
+  // Payment Icons
+  static const String googlePay = 'assets/icons/googlepay.png';
+  static const String phonePay = 'assets/icons/phonepay.png';
+  static const String visa = 'assets/icons/visa.png';
+
   // Another Images
   static const String noInternet = 'assets/images/no-wifi.png';
 

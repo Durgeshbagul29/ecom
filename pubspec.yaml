@@ -79,6 +79,7 @@ flutter:
     - assets/banners/
     - assets/logo/
     - assets/animations/
+    - assets/icons/
     - assets/icons/categories/
 
 
