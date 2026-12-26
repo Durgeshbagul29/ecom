@@ -48,8 +48,7 @@ class CartController extends GetxController {
   }) {
     final isVariable = _isVariableProduct(product);
 
-    if (isVariable &&
-        variationController.selectedVariation.value.id.isEmpty) {
+    if (isVariable && variationController.selectedVariation.value.id.isEmpty) {
       AppLoaders.warningSnackBar(
         title: 'Select Variation',
         message: variationMessage,
@@ -134,7 +133,8 @@ class CartController extends GetxController {
       product,
       quantity: productQuantityInCart.value,
       requireLessThanStock: false,
-      variationMessage: 'Please select a product variation before adding to cart.',
+      variationMessage:
+          'Please select a product variation before adding to cart.',
     )) {
       return;
     }
