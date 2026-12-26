@@ -1,6 +1,6 @@
 import 'package:ecom/common/widgets/texts/app_section_heading.dart';
 import 'package:ecom/features/shop/controllers/checkout_controller.dart';
-import 'package:ecom/features/shop/screens/checkout/widgets/payment_tile.dart';
+import 'package:ecom/features/shop/screens/checkout/widgets/payment_method_icon.dart';
 import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
