@@ -1,4 +1,3 @@
-import 'package:ecom/common/styles/padding.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/loaders/animation_loader.dart';
 import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
@@ -51,7 +50,9 @@ class CartScreen extends StatelessWidget {
           : SafeArea(
               top: false,
               child: Padding(
-                padding: AppPadding.screenNotTopPadding,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.defaultSpace,
+                ),
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => const CheckoutScreen()),
                   child: Obx(
