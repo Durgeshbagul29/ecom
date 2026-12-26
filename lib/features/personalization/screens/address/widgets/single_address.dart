@@ -25,18 +25,20 @@ class SingleAddress extends StatelessWidget {
 
     return Obx(() {
       final selectedAddressId = controller.selectedAddress.value.id;
-      final selectedAddress = selectedAddressId == address.id;
+      final isSelected = selectedAddressId == address.id;
+      final isLoading = controller.loadingAddressId.value == address.id;
+      final isBusy = controller.isProcessingSelection;
 
       return GestureDetector(
-        onTap: onTap,
+        onTap: isBusy ? null : onTap,
         behavior: HitTestBehavior.opaque,
         child: CircularContainer(
           width: double.infinity,
           shadowBorder: true,
-          backgroundColor: selectedAddress
+          backgroundColor: isSelected
               ? Theme.of(context).primaryColor.withValues(alpha: 0.3)
               : Colors.transparent,
-          borderColor: selectedAddress
+          borderColor: isSelected
               ? Colors.transparent
               : isDark
                   ? AppColors.darkerGrey
@@ -48,34 +50,46 @@ class SingleAddress extends StatelessWidget {
               Positioned(
                 right: 5,
                 top: 0,
-                child: Icon(
-                  selectedAddress ? Iconsax.tick_circle5 : null,
-                  color: selectedAddress
-                      ? isDark
-                          ? AppColors.light
-                          : AppColors.dark.withValues(alpha: 0.8)
-                      : null,
-                ),
+                child: isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : Icon(
+                        isSelected ? Iconsax.tick_circle5 : null,
+                        color: isSelected
+                            ? isDark
+                                ? AppColors.light
+                                : AppColors.dark.withValues(alpha: 0.8)
+                            : null,
+                      ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    address.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSizes.sm / 2),
-                  Text(
-                    address.formattedPhoneNo,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSizes.sm / 2),
-                  Text(address.toString(), softWrap: true),
-                  const SizedBox(height: AppSizes.sm / 2),
-                ],
+              Padding(
+                padding: const EdgeInsets.only(right: AppSizes.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      address.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: AppSizes.sm / 2),
+                    Text(
+                      address.formattedPhoneNo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppSizes.sm / 2),
+                    Text(address.toString(), softWrap: true),
+                    const SizedBox(height: AppSizes.sm / 2),
+                  ],
+                ),
               ),
             ],
           ),
