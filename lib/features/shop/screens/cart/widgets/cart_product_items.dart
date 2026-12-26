@@ -30,33 +30,37 @@ class CartProductItems extends StatelessWidget {
               /// Cart Item
               CartItem(cartItem: item),
 
-              if (showAddRemoveButtons)
-                const SizedBox(height: AppSizes.spaceBtwItems),
+              const SizedBox(height: AppSizes.spaceBtwItems),
 
-              if (showAddRemoveButtons)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        /// Extra Space
-                        const SizedBox(width: 70),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      /// Extra Space
+                      const SizedBox(width: 70),
 
-                        /// Add Remove Buttons
+                      /// Add Remove Buttons or Quantity & Unit Price
+                      if (showAddRemoveButtons)
                         ProductQuantityAddRemove(
                           quantity: item.quantity,
                           add: () => cartController.addOneToCart(item),
                           remove: () => cartController.removeOneFromCart(item),
+                        )
+                      else
+                        Text(
+                          'Qty: ${item.quantity} × ₹${item.price.toStringAsFixed(2)}',
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                      ],
-                    ),
+                    ],
+                  ),
 
-                    /// Product total price
-                    ProductPriceText(
-                      price: (item.price * item.quantity).toStringAsFixed(1),
-                    ),
-                  ],
-                ),
+                  /// Product total price
+                  ProductPriceText(
+                    price: (item.price * item.quantity).toStringAsFixed(2),
+                  ),
+                ],
+              ),
             ],
           );
         }),

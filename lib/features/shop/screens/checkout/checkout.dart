@@ -2,6 +2,7 @@ import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/products_cart/coupon_code.dart';
 import 'package:ecom/common/widgets/screens/success_screen.dart';
+import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
 import 'package:ecom/features/shop/screens/cart/widgets/cart_product_items.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_amount_section.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_payment_section.dart';
@@ -11,6 +12,7 @@ import 'package:ecom/utils/constants/colors.dart';
 import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
+import 'package:ecom/utils/helpers/pricing_calculator.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -20,6 +22,7 @@ class CheckoutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
+    final cartController = CartController.instance;
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -77,17 +80,23 @@ class CheckoutScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.defaultSpace,
           ),
-          child: ElevatedButton(
-            onPressed: () => Get.to(
-              () => SuccessScreen(
-                image: AppImages.successDoneAnimation,
-                title: 'Payment Success!',
-                subTitle: 'Your item will be shipped soon!',
-                onTap: () => Get.offAllNamed(AppRoutes.navigationMenu),
+          child: Obx(() {
+            final totalAmount = AppPricingCalculator.calculateTotalPrice(
+              cartController.totalcartPrice.value,
+              'IN',
+            );
+            return ElevatedButton(
+              onPressed: () => Get.to(
+                () => SuccessScreen(
+                  image: AppImages.successDoneAnimation,
+                  title: 'Payment Success!',
+                  subTitle: 'Your item will be shipped soon!',
+                  onTap: () => Get.offAllNamed(AppRoutes.navigationMenu),
+                ),
               ),
-            ),
-            child: const Text('Checkout ₹2200.00'),
-          ),
+              child: Text('Checkout ₹${totalAmount.toStringAsFixed(2)}'),
+            );
+          }),
         ),
       ),
     );
