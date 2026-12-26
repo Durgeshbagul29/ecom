@@ -71,18 +71,23 @@ class CheckoutScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.all(AppSizes.defaultSpace),
-        child: ElevatedButton(
-          onPressed: () => Get.to(
-            () => SuccessScreen(
-              image: AppImages.successDoneAnimation,
-              title: 'Payment Success!',
-              subTitle: 'Your item will be shipped soon!',
-              onTap: () => Get.offAllNamed(AppRoutes.navigationMenu)
-            ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.defaultSpace,
           ),
-          child: Text('Checkout ₹2200.00'),
+          child: ElevatedButton(
+            onPressed: () => Get.to(
+              () => SuccessScreen(
+                image: AppImages.successDoneAnimation,
+                title: 'Payment Success!',
+                subTitle: 'Your item will be shipped soon!',
+                onTap: () => Get.offAllNamed(AppRoutes.navigationMenu),
+              ),
+            ),
+            child: const Text('Checkout ₹2200.00'),
+          ),
         ),
       ),
     );
