@@ -5,6 +5,7 @@ import 'package:ecom/features/personalization/controllers/address_controller.dar
 import 'package:ecom/features/shop/controllers/checkout_controller.dart';
 import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
 import 'package:ecom/features/shop/models/order_model.dart';
+import 'package:ecom/features/shop/screens/order/order_screen.dart';
 import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/enums.dart';
 import 'package:ecom/utils/constants/images.dart';
@@ -136,7 +137,12 @@ class OrderController extends GetxController {
           image: AppImages.orderConfirmedAnimation,
           title: 'Payment Success!',
           subTitle: 'Your item will be shipped soon!',
-          onTap: () => Get.offAllNamed(AppRoutes.navigationMenu),
+          onTap: () => Get.offUntil(
+            GetPageRoute<dynamic>(page: () => const OrderScreen()),
+            (route) =>
+                route.settings.name == AppRoutes.navigationMenu ||
+                route.isFirst,
+          ),
         ),
       );
     } catch (e) {
