@@ -1,18 +1,17 @@
 import 'package:ecom/common/custom_shapes/containers/circular_container.dart';
 import 'package:ecom/common/widgets/appbar/appbar.dart';
 import 'package:ecom/common/widgets/products_cart/coupon_code.dart';
-import 'package:ecom/common/widgets/screens/success_screen.dart';
+import 'package:ecom/features/shop/controllers/order_controller.dart';
 import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
 import 'package:ecom/features/shop/screens/cart/widgets/cart_product_items.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_amount_section.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/billing_payment_section.dart';
 import 'package:ecom/features/shop/screens/checkout/widgets/delivery_address_section.dart';
-import 'package:ecom/routes/app_routes.dart';
 import 'package:ecom/utils/constants/colors.dart';
-import 'package:ecom/utils/constants/images.dart';
 import 'package:ecom/utils/constants/sizes.dart';
 import 'package:ecom/utils/helpers/helper_functions.dart';
 import 'package:ecom/utils/helpers/pricing_calculator.dart';
+import 'package:ecom/utils/popups/loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -23,11 +22,12 @@ class CheckoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppHelperFunctions.isDarkMode(context);
     final cartController = CartController.instance;
+    final orderController = OrderController.instance;
 
     return Scaffold(
       appBar: CustomAppBar(
         title: Text(
-          'Order Review',
+          'Order Peview',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         showBackArrow: true,
@@ -81,20 +81,23 @@ class CheckoutScreen extends StatelessWidget {
             horizontal: AppSizes.defaultSpace,
           ),
           child: Obx(() {
+            final subTotal = cartController.totalcartPrice.value;
             final totalAmount = AppPricingCalculator.calculateTotalPrice(
-              cartController.totalcartPrice.value,
+              subTotal,
               'IN',
             );
+            final isProcessing = orderController.isProcessing.value;
+
             return ElevatedButton(
-              onPressed: () => Get.to(
-                () => SuccessScreen(
-                  image: AppImages.successDoneAnimation,
-                  title: 'Payment Success!',
-                  subTitle: 'Your item will be shipped soon!',
-                  onTap: () => Get.offAllNamed(AppRoutes.navigationMenu),
-                ),
-              ),
-              child: Text('Checkout ₹${totalAmount.toStringAsFixed(2)}'),
+              onPressed: isProcessing
+                  ? null
+                  : subTotal > 0
+                  ? () => orderController.processOrder(totalAmount)
+                  : () => AppLoaders.warningSnackBar(
+                      title: 'Empty Cart',
+                      message: 'Add item in the cart for order to proceed.',
+                    ),
+              child: Text('Checkout ₹$totalAmount'),
             );
           }),
         ),

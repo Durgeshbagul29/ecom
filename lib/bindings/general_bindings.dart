@@ -1,4 +1,5 @@
 import 'package:ecom/data/repositories/user/user_repository.dart';
+import 'package:ecom/features/shop/controllers/order_controller.dart';
 import 'package:ecom/features/shop/controllers/product/cart_controller.dart';
 import 'package:ecom/features/shop/controllers/product/product_controller.dart';
 import 'package:ecom/features/shop/controllers/product/variation_controller.dart';
@@ -23,6 +24,9 @@ class GeneralBindings extends Bindings {
     }
     if (!Get.isRegistered<CartController>()) {
       Get.put<CartController>(CartController(), permanent: true);
+    }
+    if (!Get.isRegistered<OrderController>()) {
+      Get.put<OrderController>(OrderController(), permanent: true);
     }
   }
 }
