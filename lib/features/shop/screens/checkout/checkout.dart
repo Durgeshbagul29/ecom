@@ -79,6 +79,7 @@ class CheckoutScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.defaultSpace,
+            vertical: AppSizes.xs,
           ),
           child: Obx(() {
             final subTotal = cartController.totalcartPrice.value;

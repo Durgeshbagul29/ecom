@@ -52,6 +52,7 @@ class CartScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSizes.defaultSpace,
+                  vertical: AppSizes.xs,
                 ),
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => const CheckoutScreen()),
