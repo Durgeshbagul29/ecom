@@ -18,6 +18,7 @@ class CartProductItems extends StatelessWidget {
     return Obx(
       () => ListView.separated(
         shrinkWrap: true, // Take space or height of it's children's
+        physics: const NeverScrollableScrollPhysics(),
         separatorBuilder: (_, __) =>
             const SizedBox(height: AppSizes.spaceBtwSections),
         itemCount: cartController.cartItems.length,
